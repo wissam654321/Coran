@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coran Audio — Lecture (Tajwid) & Écoute du Saint Coran</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            arabic: ['"Scheherazade New"', '"Amiri"', 'serif']
+          },
+          colors: {
+            emeraldDeep: {
+              950: '#071412',
+              900: '#0d211d',
+              850: '#122c27',
+              800: '#173831',
+              700: '#204d44'
+            },
+            goldAccent: {
+              300: '#f0d788',
+              400: '#e2c15d',
+              500: '#d4af37',
+              600: '#b59226'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #071412;
+      color: #f1f5f9;
+    }
+
+    .islamic-pattern {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.07) 0%, transparent 45%);
+    }
+
+    /* Cadre Mushaf imprimé (style papier blanc/crème lumineux comme Mawaqit) */
+    .mushaf-frame {
+      background: #fdfcf7;
+      color: #141414;
+      border: 1px solid #e6e2d3;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+    }
+
+    .mushaf-continuous {
+      direction: rtl;
+      text-align: center;
+      line-height: 2.35;
+      unicode-bidi: isolate;
+      color: #111827;
+    }
+
+    .mushaf-surah-banner {
+      direction: rtl;
+      background: linear-gradient(90deg, rgba(22, 163, 74, 0.14) 0%, rgba(248, 250, 252, 0.96) 22%, rgba(248, 250, 252, 0.96) 78%, rgba(22, 163, 74, 0.14) 100%);
+      border-top: 2px solid #cbd5e1;
+      border-bottom: 2px solid #cbd5e1;
+      color: #111827;
+      position: relative;
+    }
+
+    .mushaf-surah-banner::before,
+    .mushaf-surah-banner::after {
+      content: '❖';
+      color: #0d9488;
+      font-size: 0.9em;
+      margin: 0 0.75rem;
+    }
+
+    .mushaf-frame .ayah-number {
+      font-family: 'Amiri', serif;
+      color: #0f172a;
+      background: radial-gradient(circle, #dcfce7 55%, #f9a8d4 100%);
+      border: 1.5px solid #be185d;
+      border-radius: 9999px;
+      font-size: 0.56em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.55em;
+      height: 1.55em;
+      padding: 0 0.25em;
+      margin: 0 0.2rem;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    /* Couleurs Tajwid adaptées au fond clair du Mushaf */
+    .mushaf-frame .tajwid-active .tj-madd { color: #dc2626; }
+    .mushaf-frame .tajwid-active .tj-qalqalah { color: #0284c7; }
+    .mushaf-frame .tajwid-active .tj-ghunnah { color: #16a34a; }
+    .mushaf-frame .tajwid-active .tj-ikhfa { color: #ea580c; }
+    .mushaf-frame .tajwid-active .tj-iqlab { color: #9333ea; }
+    .mushaf-frame .tajwid-active .tj-silent { color: #9ca3af; }
+
+    .arabic-ayah {
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2.35;
+      letter-spacing: 0;
+    }
+
+    .ayah-number {
+      font-family: 'Amiri', serif;
+      color: #d4af37;
+      font-size: 0.72em;
+      display: inline-block;
+      margin: 0 0.25rem;
+      vertical-align: middle;
+    }
+
+    /* Animation onde sonore */
+    @keyframes waveBar {
+      0%, 100% { height: 22%; opacity: 0.5; }
+      50% { height: 100%; opacity: 1; }
+    }
+    .wave-bar { animation: waveBar 1.2s ease-in-out infinite; }
+    .wave-paused .wave-bar { animation-play-state: paused; height: 22% !important; opacity: 0.35; }
+
+    /* Sliders dorés */
+    input[type="range"].gold-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].gold-slider::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -4.5px;
+      background-color: #d4af37;
+      height: 14px;
+      width: 14px;
+      border-radius: 9999px;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+    input[type="range"].gold-slider::-moz-range-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    input[type="range"].gold-slider::-moz-range-thumb {
+      border: none;
+      background-color: #d4af37;
+      height: 14px;
+      width: 14px;
+      border-radius: 9999px;
+    }
+
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="islamic-pattern min-h-screen flex flex-col font-sans selection:bg-goldAccent-500/30 selection:text-goldAccent-300 overflow-x-hidden">
+
+  <div class="flex flex-1 min-h-0">
+
+    <!-- ========================================== -->
+    <!-- BARRE LATÉRALE FIXE (Ordinateur uniquement) -->
+    <!-- ========================================== -->
+    <aside class="hidden lg:flex flex-col w-72 bg-emeraldDeep-900/95 backdrop-blur-xl border-r border-emeraldDeep-700/50 fixed inset-y-0 left-0 z-30 pb-28">
+      <!-- Logo -->
+      <div class="p-6 border-b border-emeraldDeep-700/40 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-goldAccent-300 to-goldAccent-600 flex items-center justify-center shadow-lg shadow-goldAccent-500/20 text-emeraldDeep-950 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">Coran Audio</h1>
+          <p class="text-base text-goldAccent-400 font-arabic leading-none mt-0.5">القرآن الكريم</p>
+        </div>
+      </div>
+
+      <!-- Navigation Desktop -->
+      <nav class="p-4 space-y-1.5">
+        <button data-nav="quran" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emeraldDeep-800 text-goldAccent-300 border border-goldAccent-500/30">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Coran (Lecture)</span>
+        </button>
+        <button data-nav="reciters" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-emerald-100/75 hover:bg-emeraldDeep-800/60 hover:text-white border border-transparent">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+          <span id="sidebarRecitersLabel">Récitateurs (200+)</span>
+        </button>
+        <button data-nav="tajwid" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-emerald-100/75 hover:bg-emeraldDeep-800/60 hover:text-white border border-transparent">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Règles de Tajwid</span>
+        </button>
+        <button data-nav="favorites" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-emerald-100/75 hover:bg-emeraldDeep-800/60 hover:text-white border border-transparent">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          <span>Favoris</span>
+          <span id="sidebarFavCount" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-emeraldDeep-700 text-goldAccent-300">0</span>
+        </button>
+      </nav>
+
+      <!-- Récitateur actif -->
+      <div class="mt-auto p-4 space-y-3">
+        <div class="p-4 rounded-2xl bg-emeraldDeep-950/80 border border-emeraldDeep-700/50">
+          <p class="text-[11px] uppercase tracking-wider text-goldAccent-400 font-semibold mb-1">Récitateur audio actif</p>
+          <p id="sidebarReciterName" class="text-sm font-semibold text-white truncate">Hazza Al Balushi</p>
+          <p id="sidebarReciterAr" class="text-sm font-arabic text-emerald-200/80 truncate">هزاع البلوشي</p>
+          <button onclick="openReciterDetail(currentReciterId)" class="mt-3 w-full py-2 px-3 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-700 text-xs font-medium text-goldAccent-300 transition-colors border border-goldAccent-500/20">
+            Voir ses 114 sourates
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- CONTENU PRINCIPAL -->
+    <!-- ========================================== -->
+    <main class="flex-1 lg:ml-72 w-full pb-40 lg:pb-32">
+
+      <!-- En-tête fixe -->
+      <header class="sticky top-0 z-20 bg-emeraldDeep-950/90 backdrop-blur-xl border-b border-emeraldDeep-800/80 px-4 sm:px-6 lg:px-8 py-3.5">
+        <div class="max-w-6xl mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <!-- Mobile Logo -->
+          <div class="flex items-center justify-between lg:hidden">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-goldAccent-300 to-goldAccent-600 flex items-center justify-center text-emeraldDeep-950 shadow-md">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+              <div>
+                <h1 class="text-base font-bold text-white leading-tight">Coran Audio</h1>
+                <p id="mobileHeaderSubtitle" class="text-[11px] text-goldAccent-400">Lecture & Écoute</p>
+              </div>
+            </div>
+            <button id="resumeBtnMobile" onclick="resumeLastPlayed()" class="hidden px-3 py-1.5 rounded-full bg-goldAccent-500/15 border border-goldAccent-500/40 text-goldAccent-300 text-xs font-medium">
+              Reprendre
+            </button>
+          </div>
+
+          <!-- Titre Desktop -->
+          <div class="hidden lg:block">
+            <h2 id="viewTitle" class="text-2xl font-bold text-white tracking-tight">Le Saint Coran</h2>
+            <p id="viewSubtitle" class="text-xs text-emerald-200/70 mt-0.5">Texte Uthmani authentique avec code couleur Tajwid & traduction française</p>
+          </div>
+
+          <!-- Barre de recherche -->
+          <div id="headerSearchWrap" class="flex items-center gap-2 w-full sm:w-80 lg:w-96">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-emerald-300/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+              </svg>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Rechercher une sourate ou récitateur..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700/70 text-sm text-white placeholder-emerald-200/45 focus:outline-none focus:border-goldAccent-500/60 focus:ring-1 focus:ring-goldAccent-500/30 transition-all"
+              />
+              <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-emerald-300/60 hover:text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+
+        <!-- Toast notifications -->
+        <div id="toastBanner" class="hidden fixed top-20 right-4 left-4 sm:left-auto sm:w-[26rem] z-50 p-3.5 rounded-2xl bg-emeraldDeep-850 border border-goldAccent-500/40 shadow-2xl flex flex-wrap items-center justify-between gap-2.5 text-sm fade-in">
+          <span id="toastMessage" class="text-emerald-50 flex-1 min-w-[180px]"></span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="toastActionBtn" class="hidden px-3 py-1 rounded-lg bg-goldAccent-500 text-emeraldDeep-950 text-xs font-bold">Réessayer</button>
+            <button id="toastSecondaryBtn" class="hidden px-3 py-1 rounded-lg bg-emeraldDeep-700 text-emerald-100 text-xs font-semibold">Changer</button>
+          </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- VUE 1 : CORAN (MUSHAF PAR PAGE 1-604 & LISTE DES 114 SOURATES) -->
+        <!-- ========================================================== -->
+        <section id="viewQuran" class="fade-in">
+          <!-- Bascule Mode Mushaf (Pages) / Sourates -->
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl bg-emeraldDeep-900/90 border border-emeraldDeep-700/60">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="modeMushafBtn" onclick="setQuranMode('mushaf')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-goldAccent-300 to-goldAccent-500 text-emeraldDeep-950 shadow">
+                📖 Mode Mushaf (Pages 1–604)
+              </button>
+              <button id="modeSurahsBtn" onclick="setQuranMode('surahs')" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all text-emerald-100/80 hover:bg-emeraldDeep-800">
+                📑 Sourate par Sourate (FR)
+              </button>
+            </div>
+            <button onclick="switchView('tajwid')" class="px-3.5 py-2 rounded-xl bg-emeraldDeep-800 border border-goldAccent-500/30 text-goldAccent-300 text-xs font-semibold hover:bg-emeraldDeep-700 transition-colors">
+              Guide des règles de Tajwid
+            </button>
+          </div>
+
+          <!-- SOUS-VUE 1A : VRAI MUSHAF (PAGES 1 À 604) -->
+          <div id="mushafModeWrap" class="space-y-4">
+            <!-- Barre de contrôle Mushaf -->
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-emeraldDeep-900/90 border border-emeraldDeep-700/70 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="changeMushafPage(currentMushafPage + 1)" class="px-3 py-2 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-700 border border-emeraldDeep-700 text-xs font-semibold text-goldAccent-300">
+                  ← Page suiv.
+                </button>
+                <div class="flex items-center gap-1.5 bg-emeraldDeep-950/80 px-2.5 py-1.5 rounded-xl border border-goldAccent-500/30">
+                  <span class="text-[11px] text-emerald-200/70">Page</span>
+                  <input id="mushafPageInput" type="number" min="1" max="604" value="1" class="w-14 bg-transparent text-center text-sm font-bold text-goldAccent-300 focus:outline-none" />
+                  <span class="text-[11px] text-emerald-200/50">/ 604</span>
+                  <button onclick="goToMushafPageInput()" class="ml-1 px-2 py-0.5 rounded-lg bg-goldAccent-500 text-emeraldDeep-950 text-[11px] font-bold">OK</button>
+                </div>
+                <button onclick="changeMushafPage(currentMushafPage - 1)" class="px-3 py-2 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-700 border border-emeraldDeep-700 text-xs font-semibold text-white">
+                  Page préc. →
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="mushafTajwidBtn" onclick="toggleTajwid()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all bg-goldAccent-500/15 border-goldAccent-500/50 text-goldAccent-300">
+                  <span class="w-2.5 h-2.5 rounded-full bg-goldAccent-400"></span>
+                  Tajwid : ON
+                </button>
+                <div class="flex items-center gap-1 bg-emeraldDeep-950/70 p-1 rounded-xl border border-emeraldDeep-800">
+                  <button onclick="changeArabicSize(-4)" class="w-7 h-7 rounded-lg bg-emeraldDeep-800 hover:bg-emeraldDeep-700 text-white text-xs font-bold">A-</button>
+                  <span id="mushafSizeLabel" class="text-[11px] font-mono text-goldAccent-300 w-7 text-center">30</span>
+                  <button onclick="changeArabicSize(4)" class="w-7 h-7 rounded-lg bg-emeraldDeep-800 hover:bg-emeraldDeep-700 text-white text-xs font-bold">A+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Légende rapide Tajwid -->
+            <div class="mushaf-legend flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 rounded-xl bg-emeraldDeep-900/60 border border-emeraldDeep-800 text-[11px] text-emerald-100/80">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ff6b6b]"></span> Madd</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#4dabf7]"></span> Qalqalah</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#51cf66]"></span> Ghunnah / Idgham</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#fcc419]"></span> Ikhfa</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#cc5de8]"></span> Iqlab</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#868e96]"></span> Hamzat al-Wasl</span>
+            </div>
+
+            <!-- Chargement Mushaf -->
+            <div id="mushafLoading" class="hidden py-20 flex flex-col items-center justify-center gap-3">
+              <div class="w-10 h-10 border-4 border-goldAccent-500/25 border-t-goldAccent-400 rounded-full animate-spin"></div>
+              <p class="text-sm text-emerald-200/80">Chargement de la page du Mushaf...</p>
+            </div>
+
+            <!-- Erreur Mushaf -->
+            <div id="mushafError" class="hidden py-14 px-6 rounded-2xl bg-emeraldDeep-900 border border-rose-500/40 text-center space-y-3">
+              <p class="text-rose-300 font-semibold">Impossible de charger cette page du Mushaf.</p>
+              <button onclick="loadMushafPage(currentMushafPage)" class="px-5 py-2.5 rounded-xl bg-goldAccent-500 text-emeraldDeep-950 text-xs font-bold">Réessayer</button>
+            </div>
+
+            <!-- La vraie Page de Mushaf -->
+            <div id="mushafPageContainer" class="mushaf-frame rounded-3xl overflow-hidden max-w-3xl mx-auto flex flex-col">
+              <!-- En-tête de la page : Sourate / Juz -->
+              <div class="flex items-center justify-between gap-2 px-5 sm:px-8 py-3.5 bg-[#f7f6f2] border-b border-[#e5e2d9] text-xs sm:text-sm text-slate-600 font-medium">
+                <span id="mushafSurahHeader" class="font-semibold text-slate-700">Al-Fatiha</span>
+                <span id="mushafHizbLabel" class="text-slate-500 text-xs">Hizb 1</span>
+                <span id="mushafJuzLabel" class="font-semibold text-slate-700">Juzz 1</span>
+              </div>
+
+              <!-- Flux continu Uthmani -->
+              <div class="p-6 sm:p-10 flex-1">
+                <div id="mushafTextContent" class="tajwid-active mushaf-continuous font-arabic min-h-[260px]" style="font-size: 32px"></div>
+              </div>
+
+              <!-- Pied de page : Légende arabe + Numéro de page -->
+              <div class="bg-[#f4f3ef] border-t border-[#e5e2d9] px-4 sm:px-6 py-3 space-y-2.5">
+                <div dir="rtl" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-arabic text-slate-700">
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] inline-block"></span> مد لازم / واجب</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#ea580c] inline-block"></span> مد جائز / إخفاء</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a] inline-block"></span> غنة / إدغام</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#0284c7] inline-block"></span> قلقلة</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#9ca3af] inline-block"></span> لا يُلفظ</span>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <button onclick="changeMushafPage(currentMushafPage + 1)" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900">← Suivante</button>
+                  <span id="mushafFooterPage" class="px-5 py-1 rounded-full bg-white border border-[#d6d3c8] text-xs font-bold text-slate-800 shadow-sm">1</span>
+                  <button onclick="changeMushafPage(currentMushafPage - 1)" class="text-xs font-semibold text-slate-600 hover:text-emerald-800">Précédente →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SOUS-VUE 1B : LISTE DES 114 SOURATES -->
+          <div id="surahsModeWrap" class="hidden">
+            <!-- Bannière dernière lecture -->
+            <div id="lastReadBanner" class="hidden mb-5 p-4 rounded-2xl bg-gradient-to-r from-emeraldDeep-850 to-emeraldDeep-900 border border-goldAccent-500/35 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-goldAccent-500/15 text-goldAccent-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-goldAccent-400 font-semibold">Dernière lecture</p>
+                  <p id="lastReadBannerText" class="text-sm text-white font-medium">Al-Fatiha</p>
+                </div>
+              </div>
+              <button onclick="openLastReadSurah()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-goldAccent-300 to-goldAccent-500 text-emeraldDeep-950 text-xs font-bold hover:brightness-110 transition-all shadow-md">
+                Continuer la lecture
+              </button>
+            </div>
+
+            <!-- Filtres -->
+            <div class="flex flex-wrap items-center gap-2 mb-5">
+              <button data-filter="all" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-goldAccent-500 text-emeraldDeep-950">
+                Toutes (114)
+              </button>
+              <button data-filter="Meccan" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-emeraldDeep-900 text-emerald-100/80 border border-emeraldDeep-700 hover:border-goldAccent-500/40">
+                Mecquoises
+              </button>
+              <button data-filter="Medinan" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-emeraldDeep-900 text-emerald-100/80 border border-emeraldDeep-700 hover:border-goldAccent-500/40">
+                Médinoises
+              </button>
+            </div>
+
+            <!-- Grille des 114 sourates -->
+            <div id="quranSurahsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4"></div>
+
+            <div id="quranSurahsEmpty" class="hidden py-16 text-center">
+              <p class="text-goldAccent-400 font-arabic text-3xl mb-2">لا توجد نتائج</p>
+              <p class="text-emerald-100/70 text-sm">Aucune sourate trouvée pour cette recherche.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VUE 1B : LECTEUR MUSHAF (TEXTE UTHMANI + TAJWID + FRANÇAIS) -->
+        <!-- ========================================================== -->
+        <section id="viewReader" class="hidden fade-in">
+          <!-- Barre d'outils du Mushaf -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <button onclick="switchView('quran')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-xs font-semibold text-emerald-100 hover:border-goldAccent-500/40 hover:text-goldAccent-300 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              Retour aux sourates
+            </button>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Bouton Écouter -->
+              <button onclick="playSurah(readingSurahId)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-goldAccent-300 to-goldAccent-500 text-emeraldDeep-950 text-xs font-bold shadow-md hover:brightness-110 transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Écouter cette sourate
+              </button>
+
+              <!-- Favori -->
+              <button id="readerFavBtn" onclick="toggleSurahFavorite(readingSurahId)" class="p-2 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-emerald-200 hover:text-goldAccent-400 transition-colors" title="Ajouter aux favoris">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panneau Options (Tajwid, Traduction, Taille police) -->
+          <div class="mb-5 p-4 rounded-2xl bg-emeraldDeep-900/90 border border-emeraldDeep-700/70 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <!-- Interrupteur Tajwid -->
+              <button id="toggleTajwidBtn" onclick="toggleTajwid()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-goldAccent-500/15 border-goldAccent-500/50 text-goldAccent-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-goldAccent-400"></span>
+                Code couleur Tajwid : ON
+              </button>
+
+              <!-- Interrupteur Traduction -->
+              <button id="toggleTransBtn" onclick="toggleTranslation()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-emeraldDeep-800 border-emeraldDeep-700 text-emerald-100">
+                Traduction FR : ON
+              </button>
+
+              <!-- Taille police arabe -->
+              <div class="flex items-center gap-1.5 bg-emeraldDeep-950/70 p-1 rounded-xl border border-emeraldDeep-800">
+                <span class="text-[11px] text-emerald-200/70 px-2">Taille</span>
+                <button onclick="changeArabicSize(-4)" class="w-8 h-7 rounded-lg bg-emeraldDeep-800 hover:bg-emeraldDeep-700 text-white text-sm font-bold">A-</button>
+                <span id="arabicSizeLabel" class="text-xs font-mono text-goldAccent-300 w-9 text-center">32</span>
+                <button onclick="changeArabicSize(4)" class="w-8 h-7 rounded-lg bg-emeraldDeep-800 hover:bg-emeraldDeep-700 text-white text-sm font-bold">A+</button>
+              </div>
+            </div>
+
+            <!-- Légende Tajwid -->
+            <div id="tajwidLegend" class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2.5 border-t border-emeraldDeep-800 text-xs text-emerald-100/80">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#ff6b6b]"></span> Madd (Prolongation)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#4dabf7]"></span> Qalqalah (ق ط ب ج د + ْ)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#51cf66]"></span> Ghunnah / Idgham</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#fcc419]"></span> Ikhfa (Dissimulation)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#cc5de8]"></span> Iqlab (Conversion)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#868e96]"></span> Hamzat al-Wasl / Muet</span>
+            </div>
+          </div>
+
+          <!-- En-tête de la Sourate & Basmala -->
+          <div class="rounded-3xl bg-gradient-to-b from-emeraldDeep-850 to-emeraldDeep-900 border border-goldAccent-500/35 p-6 sm:p-8 text-center mb-6 shadow-xl">
+            <p id="readerSurahAr" class="font-arabic text-5xl sm:text-6xl text-goldAccent-300 leading-tight mb-2">الفاتحة</p>
+            <h2 id="readerSurahName" class="text-2xl font-bold text-white">Al-Fatiha</h2>
+            <p id="readerSurahMeta" class="text-xs text-emerald-200/75 mt-1">L'Ouverture • Mecquoise • 7 versets</p>
+            <div id="readerBasmalaWrap" class="mt-6 pt-5 border-t border-goldAccent-500/20">
+              <p class="font-arabic text-3xl sm:text-4xl text-goldAccent-300/95 leading-loose">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+            </div>
+          </div>
+
+          <!-- Chargement API -->
+          <div id="readerLoading" class="hidden py-16 flex flex-col items-center justify-center gap-3">
+            <div class="w-10 h-10 border-4 border-goldAccent-500/25 border-t-goldAccent-400 rounded-full animate-spin"></div>
+            <p class="text-sm text-emerald-200/80">Chargement du texte Uthmani authentique...</p>
+          </div>
+
+          <!-- Erreur réseau API -->
+          <div id="readerError" class="hidden py-14 px-6 rounded-2xl bg-emeraldDeep-900 border border-rose-500/40 text-center space-y-3">
+            <p class="text-rose-300 font-semibold">Impossible de charger la sourate depuis le serveur officiel.</p>
+            <p class="text-xs text-emerald-200/70">Vérifiez votre connexion internet et réessayez.</p>
+            <button onclick="openSurahReader(readingSurahId)" class="px-5 py-2.5 rounded-xl bg-goldAccent-500 text-emeraldDeep-950 text-xs font-bold hover:brightness-110">
+              Réessayer
+            </button>
+          </div>
+
+          <!-- Contenu des versets -->
+          <div id="readerVerses" class="tajwid-active space-y-4"></div>
+
+          <!-- Navigation Sourate précédente / suivante en bas -->
+          <div id="readerNavFooter" class="hidden mt-8 flex items-center justify-between gap-3">
+            <button id="readerPrevBtn" onclick="openSurahReader(readingSurahId - 1)" class="px-4 py-2.5 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-xs font-semibold text-emerald-100 hover:border-goldAccent-500/40">
+              ← Sourate précédente
+            </button>
+            <button id="readerNextBtn" onclick="openSurahReader(readingSurahId + 1)" class="px-4 py-2.5 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-xs font-semibold text-goldAccent-300 hover:border-goldAccent-500/40">
+              Sourate suivante →
+            </button>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VUE 2 : LISTE DES 30 RÉCITATEURS -->
+        <!-- ========================================================== -->
+        <section id="viewReciters" class="hidden fade-in">
+          <div id="recitersGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"></div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VUE 2B : FICHE DÉDIÉE D'UN RÉCITATEUR (114 SOURATES) -->
+        <!-- ========================================================== -->
+        <section id="viewReciterDetail" class="hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="switchView('reciters')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-xs font-semibold text-emerald-100 hover:border-goldAccent-500/40 hover:text-goldAccent-300 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              Retour aux récitateurs
+            </button>
+            <button id="detailReciterFavBtn" onclick="toggleReciterFavorite(viewingReciterId)" class="p-2.5 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-emerald-200 hover:text-goldAccent-400 transition-colors" title="Ajouter aux favoris">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </button>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-gradient-to-br from-emeraldDeep-850 to-emeraldDeep-900 border border-goldAccent-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p id="detailReciterAr" class="font-arabic text-4xl text-goldAccent-300 leading-tight">هزاع البلوشي</p>
+              <h3 id="detailReciterName" class="text-2xl font-bold text-white mt-1">Hazza Al Balushi</h3>
+              <p id="detailReciterStyle" class="text-xs text-emerald-200/75 mt-1">Riwaya : Hafs an Asim • 114 sourates disponibles</p>
+            </div>
+            <div class="relative w-full sm:w-72">
+              <svg class="w-4 h-4 text-emerald-300/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+              </svg>
+              <input
+                id="reciterSurahSearch"
+                type="text"
+                placeholder="Chercher une sourate..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-emeraldDeep-950/80 border border-emeraldDeep-700/70 text-sm text-white placeholder-emerald-200/45 focus:outline-none focus:border-goldAccent-500/60"
+              />
+            </div>
+          </div>
+
+          <div id="reciterSurahsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VUE 3 : RÈGLES DE TAJWID & SIGNES D'ARRÊT (WAQF) -->
+        <!-- ========================================================== -->
+        <section id="viewTajwid" class="hidden fade-in space-y-6">
+          <div class="p-6 rounded-3xl bg-gradient-to-br from-emeraldDeep-850 to-emeraldDeep-900 border border-goldAccent-500/35">
+            <h3 class="text-xl font-bold text-white mb-1">Guide pratique des règles de Tajwid</h3>
+            <p class="text-sm text-emerald-200/75">Les couleurs ci-dessous correspondent exactement à celles affichées dans le Mushaf et le lecteur de sourates.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Ghunnah -->
+            <div class="p-5 rounded-2xl bg-emeraldDeep-900/85 border border-emeraldDeep-700/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-white flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#51cf66]"></span> Ghunnah <span dir="rtl" class="font-arabic text-base text-emerald-200/90">(النون والميم المشددتين)</span></h4>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#51cf66]/15 text-[#51cf66] font-semibold">2 temps</span>
+              </div>
+              <p class="text-xs text-emerald-100/80 leading-relaxed">Nasalisation douce venant du nez sur toute lettre <strong class="text-white">نّ</strong> (Noun) ou <strong class="text-white">مّ</strong> (Mim) portant une Shaddah (ّ).</p>
+              <p dir="rtl" class="font-arabic text-2xl text-right pt-2"><span class="text-[#51cf66]">إِنَّ</span> • <span class="text-[#51cf66]">ثُمَّ</span> • <span class="text-[#51cf66]">ٱلنَّاسِ</span></p>
+            </div>
+
+            <!-- Idgham -->
+            <div class="p-5 rounded-2xl bg-emeraldDeep-900/85 border border-emeraldDeep-700/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-white flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#51cf66]"></span> Idgham <span dir="rtl" class="font-arabic text-base text-emerald-200/90">(الإدغام)</span></h4>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#51cf66]/15 text-[#51cf66] font-semibold">Assimilation</span>
+              </div>
+              <p class="text-xs text-emerald-100/80 leading-relaxed">Fusion du Noun sakin (نْ) ou Tanwin (ً ٌ ٍ) dans l'une des lettres de <strong class="text-white" dir="rtl">ي ر م ل و ن</strong>. Avec nasalisation pour <strong class="text-white" dir="rtl">ي ن م و</strong> et sans nasalisation pour <strong class="text-white" dir="rtl">ل ر</strong>.</p>
+              <p dir="rtl" class="font-arabic text-2xl text-right pt-2"><span class="text-[#51cf66]">مِنْ يَقُولُ</span> • <span class="text-[#51cf66]">مِنْ رَبِّهِمْ</span></p>
+            </div>
+
+            <!-- Ikhfa -->
+            <div class="p-5 rounded-2xl bg-emeraldDeep-900/85 border border-emeraldDeep-700/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-white flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#fcc419]"></span> Ikhfa <span dir="rtl" class="font-arabic text-base text-emerald-200/90">(الإخفاء)</span></h4>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#fcc419]/15 text-[#fcc419] font-semibold">2 temps</span>
+              </div>
+              <p class="text-xs text-emerald-100/80 leading-relaxed">Dissimulation entre la prononciation claire et la fusion avec nasalisation lorsque le Noun sakin ou Tanwin est suivi de l'une des 15 lettres d'Ikhfa.</p>
+              <p dir="rtl" class="font-arabic text-2xl text-right pt-2"><span class="text-[#fcc419]">مِنْ قَبْلُ</span> • <span class="text-[#fcc419]">ٱلْإِنسَٰنُ</span></p>
+            </div>
+
+            <!-- Iqlab -->
+            <div class="p-5 rounded-2xl bg-emeraldDeep-900/85 border border-emeraldDeep-700/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-white flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#cc5de8]"></span> Iqlab <span dir="rtl" class="font-arabic text-base text-emerald-200/90">(الإقلاب)</span></h4>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#cc5de8]/15 text-[#cc5de8] font-semibold">Conversion</span>
+              </div>
+              <p class="text-xs text-emerald-100/80 leading-relaxed">Transformation du Noun sakin ou Tanwin en un son <strong class="text-white">Mim (م)</strong> discret avec nasalisation lorsqu'il est suivi de la lettre <strong class="text-white">ب</strong> (Ba).</p>
+              <p dir="rtl" class="font-arabic text-2xl text-right pt-2"><span class="text-[#cc5de8]">مِنۢ بَعْدِ</span> • <span class="text-[#cc5de8]">سَمِيعٌۢ بَصِيرٌ</span></p>
+            </div>
+
+            <!-- Qalqalah -->
+            <div class="p-5 rounded-2xl bg-emeraldDeep-900/85 border border-emeraldDeep-700/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-white flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#4dabf7]"></span> Qalqalah <span dir="rtl" class="font-arabic text-base text-emerald-200/90">(القلقلة)</span></h4>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#4dabf7]/15 text-[#4dabf7] font-semibold">Rebond</span>
+              </div>
+              <p class="text-xs text-emerald-100/80 leading-relaxed">Léger rebond sonore sur les 5 lettres <strong class="text-white" dir="rtl">ق ط ب ج د</strong> (réunies dans <em>Qutb Jadd</em>) lorsqu'elles portent un sukun (ْ).</p>
+              <p dir="rtl" class="font-arabic text-2xl text-right pt-2"><span class="text-[#4dabf7]">يَخْلُقُ</span> • <span class="text-[#4dabf7]">لَمْ يَلِدْ</span> • <span class="text-[#4dabf7]">ٱلْفَلَقِ</span></p>
+            </div>
+
+            <!-- Madd -->
+            <div class="p-5 rounded-2xl bg-emeraldDeep-900/85 border border-emeraldDeep-700/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-white flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#ff6b6b]"></span> Madd <span dir="rtl" class="font-arabic text-base text-emerald-200/90">(المدود)</span></h4>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#ff6b6b]/15 text-[#ff6b6b] font-semibold">2 à 6 temps</span>
+              </div>
+              <p class="text-xs text-emerald-100/80 leading-relaxed">Allongement des voyelles longues (<strong class="text-white" dir="rtl">ا و ي</strong>) ou marquées par le signe <strong class="text-white">ٓ</strong> (Madd) ou l'alif suscrit <strong class="text-white">ٰ</strong>.</p>
+              <p dir="rtl" class="font-arabic text-2xl text-right pt-2"><span class="text-[#ff6b6b]">ٱلضَّآلِّينَ</span> • <span class="text-[#ff6b6b]">الٓمٓ</span> • <span class="text-[#ff6b6b]">ٱلرَّحْمَٰنِ</span></p>
+            </div>
+          </div>
+
+          <!-- Signes d'arrêt (Waqf) -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-emeraldDeep-900/90 border border-goldAccent-500/30">
+            <h4 class="text-base font-bold text-goldAccent-300 mb-4">Signes d'arrêt dans le Mushaf <span dir="rtl" class="font-arabic text-lg">(علامات الوقف)</span></h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-800 flex items-center gap-3">
+                <span class="font-arabic text-2xl text-goldAccent-300 w-10 text-center shrink-0">مـ</span>
+                <div><p class="font-bold text-white">Arrêt obligatoire</p><p class="text-emerald-200/70">Il faut s'arrêter pour préserver le sens.</p></div>
+              </div>
+              <div class="p-3 rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-800 flex items-center gap-3">
+                <span class="font-arabic text-2xl text-rose-400 w-10 text-center shrink-0">لا</span>
+                <div><p class="font-bold text-white">Ne pas s'arrêter</p><p class="text-emerald-200/70">Continuer la lecture pour ne pas couper le sens.</p></div>
+              </div>
+              <div class="p-3 rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-800 flex items-center gap-3">
+                <span class="font-arabic text-2xl text-emerald-300 w-10 text-center shrink-0">ج</span>
+                <div><p class="font-bold text-white">Arrêt permis</p><p class="text-emerald-200/70">On peut s'arrêter ou continuer indifféremment.</p></div>
+              </div>
+              <div class="p-3 rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-800 flex items-center gap-3">
+                <span class="font-arabic text-xl text-sky-300 w-10 text-center shrink-0">صلى</span>
+                <div><p class="font-bold text-white">Continuer préférable</p><p class="text-emerald-200/70">L'arrêt est permis mais la liaison est meilleure.</p></div>
+              </div>
+              <div class="p-3 rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-800 flex items-center gap-3">
+                <span class="font-arabic text-xl text-goldAccent-300 w-10 text-center shrink-0">قلى</span>
+                <div><p class="font-bold text-white">S'arrêter préférable</p><p class="text-emerald-200/70">La liaison est permise mais l'arrêt est meilleur.</p></div>
+              </div>
+              <div class="p-3 rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-800 flex items-center gap-3">
+                <span class="font-arabic text-xl text-purple-300 w-10 text-center shrink-0">∴</span>
+                <div><p class="font-bold text-white">Arrêt alterné</p><p class="text-emerald-200/70">S'arrêter à l'un des deux endroits, pas aux deux.</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VUE 4 : FAVORIS -->
+        <!-- ========================================================== -->
+        <section id="viewFavorites" class="hidden fade-in space-y-6">
+          <div>
+            <h3 class="text-base font-semibold text-goldAccent-300 mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              Récitateurs favoris
+            </h3>
+            <div id="favRecitersGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-goldAccent-300 mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              Sourates favorites (Lecture & Écoute)
+            </h3>
+            <div id="favSurahsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- LECTEUR AUDIO PERSISTANT (Desktop & Mini Mobile) -->
+  <!-- ========================================== -->
+  <div id="bottomPlayer" class="fixed bottom-16 lg:bottom-0 left-0 right-0 z-40 bg-emeraldDeep-900/95 backdrop-blur-2xl border-t border-emeraldDeep-700/80 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+    <div class="lg:hidden h-1 w-full bg-emeraldDeep-800 relative">
+      <div id="miniProgressBar" class="h-full bg-gradient-to-r from-goldAccent-500 to-goldAccent-300 w-0 transition-all duration-150"></div>
+    </div>
+
+    <div class="max-w-full px-3 sm:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-3">
+      <!-- Infos piste -->
+      <div onclick="openFullscreenPlayer()" class="flex items-center gap-3 min-w-0 flex-1 lg:flex-none lg:w-72 cursor-pointer group">
+        <div class="w-11 h-11 lg:w-12 lg:h-12 rounded-xl bg-emeraldDeep-800 border border-goldAccent-500/35 flex items-center justify-center shrink-0">
+          <span id="playerSurahNum" class="text-sm font-bold text-goldAccent-300">01</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <p id="playerSurahName" class="text-sm font-bold text-white truncate">Al-Fatiha</p>
+            <span id="playerSurahAr" class="hidden sm:inline text-sm font-arabic text-goldAccent-300 shrink-0">الفاتحة</span>
+          </div>
+          <p id="playerReciterName" class="text-xs text-emerald-200/75 truncate">Mishary Rashid Alafasy</p>
+        </div>
+      </div>
+
+      <!-- Contrôles centraux -->
+      <div class="flex flex-col items-center lg:flex-1 lg:max-w-2xl gap-1.5">
+        <div class="flex items-center gap-2 sm:gap-4">
+          <button id="shuffleBtn" onclick="toggleShuffle()" title="Mode aléatoire" class="hidden lg:flex p-2 rounded-full text-emerald-200/60 hover:text-goldAccent-300 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l9 16h3M4 20h4l3.5-6.2M20 4h-3l-2.5 4.4"/></svg>
+          </button>
+          <button onclick="prevSurah()" title="Précédente" class="p-2 rounded-full text-emerald-100/80 hover:text-white hover:bg-emeraldDeep-800 transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button id="playPauseBtn" onclick="togglePlay()" class="w-11 h-11 rounded-full bg-gradient-to-br from-goldAccent-300 to-goldAccent-500 text-emeraldDeep-950 flex items-center justify-center shadow-lg shadow-goldAccent-500/25 hover:scale-105 active:scale-95 transition-all">
+            <svg id="playIcon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <svg id="loadingSpinner" class="w-5 h-5 hidden animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+          </button>
+          <button onclick="nextSurah()" title="Suivante" class="p-2 rounded-full text-emerald-100/80 hover:text-white hover:bg-emeraldDeep-800 transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button id="loopBtn" onclick="toggleLoop()" title="Répéter" class="hidden lg:flex p-2 rounded-full text-emerald-200/60 hover:text-goldAccent-300 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg>
+          </button>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-3 w-full">
+          <span id="currentTime" class="text-[11px] font-mono text-emerald-200/70 w-10 text-right">00:00</span>
+          <input id="progressSlider" type="range" min="0" max="100" value="0" step="0.1" class="gold-slider flex-1" />
+          <span id="totalDuration" class="text-[11px] font-mono text-emerald-200/70 w-10">00:00</span>
+        </div>
+      </div>
+
+      <!-- Options droites (Desktop) -->
+      <div class="hidden lg:flex items-center justify-end gap-2 w-80">
+        <button id="speedBtn" onclick="cycleSpeed()" class="px-2.5 py-1.5 rounded-lg bg-emeraldDeep-800 border border-emeraldDeep-700 text-xs font-semibold text-goldAccent-300 hover:border-goldAccent-500/40">1x</button>
+        <button id="sleepBtn" onclick="cycleSleepTimer()" title="Minuteur de sommeil" class="p-2 rounded-lg text-emerald-200/70 hover:text-goldAccent-300 hover:bg-emeraldDeep-800 flex items-center gap-1 text-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <span id="sleepLabel" class="hidden font-semibold text-goldAccent-300"></span>
+        </button>
+        <a id="downloadLink" href="#" download target="_blank" rel="noopener" title="Télécharger MP3" class="p-2 rounded-lg text-emerald-200/70 hover:text-goldAccent-300 hover:bg-emeraldDeep-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+        </a>
+        <div class="flex items-center gap-1.5 ml-1">
+          <button onclick="toggleMute()" class="p-1.5 text-emerald-200/70 hover:text-white">
+            <svg id="volIconOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+            <svg id="volIconOff" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+          </button>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.9" class="gold-slider w-20" />
+        </div>
+        <button onclick="openFullscreenPlayer()" title="Plein écran" class="p-2 rounded-lg text-emerald-200/70 hover:text-goldAccent-300 hover:bg-emeraldDeep-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- NAVIGATION BASSE (Mobile uniquement) -->
+  <!-- ========================================== -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-emeraldDeep-950/95 backdrop-blur-2xl border-t border-emeraldDeep-800 grid grid-cols-4">
+    <button data-nav="quran" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-goldAccent-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <span class="text-[10px] font-medium">Coran</span>
+    </button>
+    <button data-nav="reciters" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-emerald-200/60">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+      <span class="text-[10px] font-medium">Récitateurs</span>
+    </button>
+    <button data-nav="tajwid" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-emerald-200/60">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span class="text-[10px] font-medium">Tajwid</span>
+    </button>
+    <button data-nav="favorites" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-emerald-200/60">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+      <span class="text-[10px] font-medium">Favoris</span>
+    </button>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- MODAL LECTEUR AUDIO PLEIN ÉCRAN -->
+  <!-- ========================================== -->
+  <div id="fullscreenPlayer" class="hidden fixed inset-0 z-50 bg-emeraldDeep-950/98 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-10 islamic-pattern overflow-y-auto">
+    <div class="flex items-center justify-between max-w-2xl w-full mx-auto">
+      <button onclick="closeFullscreenPlayer()" class="p-2.5 rounded-full bg-emeraldDeep-900 border border-emeraldDeep-700 text-emerald-100 hover:text-goldAccent-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <div class="text-center">
+        <p class="text-[11px] uppercase tracking-widest text-goldAccent-400 font-semibold">Écoute en cours</p>
+        <p id="fsRevelationInfo" class="text-xs text-emerald-200/70">Mecquoise • 7 versets</p>
+      </div>
+      <button id="fsReadBtn" onclick="closeFullscreenPlayer(); openSurahReader(currentSurahId);" class="px-3.5 py-2 rounded-full bg-emeraldDeep-900 border border-goldAccent-500/35 text-xs font-semibold text-goldAccent-300">
+        Lire
+      </button>
+    </div>
+
+    <div class="my-auto py-8 flex flex-col items-center text-center max-w-2xl w-full mx-auto">
+      <div class="w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-gradient-to-br from-emeraldDeep-850 to-emeraldDeep-950 border-2 border-goldAccent-500/40 shadow-[0_0_60px_rgba(212,175,55,0.12)] flex flex-col items-center justify-center p-6 mb-7">
+        <p id="fsSurahAr" class="font-arabic text-5xl sm:text-6xl text-goldAccent-300 leading-tight">الفاتحة</p>
+        <span id="fsSurahNum" class="mt-2 text-xs font-semibold px-3 py-0.5 rounded-full bg-emeraldDeep-800 text-goldAccent-200 border border-goldAccent-500/25">Sourate 1</span>
+      </div>
+      <h2 id="fsSurahName" class="text-2xl sm:text-3xl font-bold text-white">Al-Fatiha</h2>
+      <p id="fsSurahFr" class="text-sm text-emerald-200/75 mt-1">L'Ouverture</p>
+      <p id="fsReciterName" class="text-base font-medium text-goldAccent-400 mt-3">Mishary Rashid Alafasy</p>
+      <div id="waveContainer" class="wave-paused flex items-center justify-center gap-1.5 h-10 mt-6">
+        <span class="wave-bar w-1 rounded-full bg-goldAccent-400" style="animation-delay: 0.1s"></span>
+        <span class="wave-bar w-1 rounded-full bg-goldAccent-300" style="animation-delay: 0.3s"></span>
+        <span class="wave-bar w-1 rounded-full bg-goldAccent-500" style="animation-delay: 0.0s"></span>
+        <span class="wave-bar w-1 rounded-full bg-goldAccent-300" style="animation-delay: 0.4s"></span>
+        <span class="wave-bar w-1 rounded-full bg-goldAccent-400" style="animation-delay: 0.2s"></span>
+        <span class="wave-bar w-1 rounded-full bg-goldAccent-300" style="animation-delay: 0.5s"></span>
+      </div>
+    </div>
+
+    <div class="max-w-xl w-full mx-auto space-y-5">
+      <div class="space-y-1.5">
+        <input id="fsProgressSlider" type="range" min="0" max="100" value="0" step="0.1" class="gold-slider w-full" />
+        <div class="flex justify-between text-xs font-mono text-emerald-200/70">
+          <span id="fsCurrentTime">00:00</span>
+          <span id="fsTotalDuration">00:00</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between px-2">
+        <button id="fsShuffleBtn" onclick="toggleShuffle()" class="p-2.5 rounded-full text-emerald-200/70 hover:text-goldAccent-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l9 16h3M4 20h4l3.5-6.2M20 4h-3l-2.5 4.4"/></svg>
+        </button>
+        <button onclick="prevSurah()" class="p-3 rounded-full text-white hover:bg-emeraldDeep-850">
+          <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button onclick="togglePlay()" class="w-16 h-16 rounded-full bg-gradient-to-br from-goldAccent-300 to-goldAccent-500 text-emeraldDeep-950 flex items-center justify-center shadow-xl active:scale-95 transition-transform">
+          <svg id="fsPlayIcon" class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="fsPauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button onclick="nextSurah()" class="p-3 rounded-full text-white hover:bg-emeraldDeep-850">
+          <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+        <button id="fsLoopBtn" onclick="toggleLoop()" class="p-2.5 rounded-full text-emerald-200/70 hover:text-goldAccent-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="fsSpeedBtn" onclick="cycleSpeed()" class="px-4 py-2 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-xs font-semibold text-goldAccent-300">Vitesse : 1x</button>
+        <button id="fsSleepBtn" onclick="cycleSleepTimer()" class="px-4 py-2 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-xs font-semibold text-emerald-100">Minuteur : Off</button>
+        <a id="fsDownloadLink" href="#" download target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emeraldDeep-900 border border-emeraldDeep-700 text-xs font-semibold text-emerald-100">MP3</a>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" preload="metadata"></audio>
+
+  <script>
+    /* =====================================================================
+       CONSTANTES, ÉTAT GLOBAL & RÉFÉRENCES DOM
+       ===================================================================== */
+    const audio = document.getElementById('audioPlayer');
+
+    const STORAGE_KEYS = {
+      favSurahs: 'coran_audio_fav_surahs',
+      favReciters: 'coran_audio_fav_reciters',
+      lastPlayed: 'coran_audio_last_played',
+      lastRead: 'coran_audio_last_read',
+      lastMushafPage: 'coran_audio_last_mushaf_page',
+      arabicSize: 'coran_audio_arabic_size',
+      volume: 'coran_audio_volume'
+    };
+
+    const FALLBACK_RECITERS = [
+      { id: 'hazza', name: 'Hazza Al Balushi', ar: 'هزاع البلوشي', style: 'Hafs an Asim', baseUrl: 'https://server11.mp3quran.net/hazza/', surahList: null },
+      { id: 'islam_sobhi', name: 'Islam Sobhi', ar: 'إسلام صبحي', style: 'Hafs an Asim', baseUrl: 'https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/', surahList: null },
+      { id: 'ghamdi', name: 'Saad Al-Ghamdi', ar: 'سعد الغامدي', style: 'Hafs an Asim', baseUrl: 'https://server7.mp3quran.net/s_gmd/', surahList: null },
+      { id: 'yasser', name: 'Yasser Al-Dosari', ar: 'ياسر الدوسري', style: 'Hafs an Asim', baseUrl: 'https://server11.mp3quran.net/yasser/', surahList: null },
+      { id: 'afs', name: 'Mishary Rashid Alafasy', ar: 'مشاري راشد العفاسي', style: 'Hafs an Asim', baseUrl: 'https://server8.mp3quran.net/afs/', surahList: null },
+      { id: 'maher', name: 'Maher Al-Muaiqly', ar: 'ماهر المعيقلي', style: 'Hafs an Asim', baseUrl: 'https://server12.mp3quran.net/maher/', surahList: null },
+      { id: 'sudais', name: 'Abdurrahman As-Sudais', ar: 'عبدالرحمن السديس', style: 'Hafs an Asim', baseUrl: 'https://server11.mp3quran.net/sds/', surahList: null },
+      { id: 'shuraim', name: 'Saud Al-Shuraim', ar: 'سعود الشريم', style: 'Hafs an Asim', baseUrl: 'https://server7.mp3quran.net/shur/', surahList: null },
+      { id: 'ajamy', name: 'Ahmed Al-Ajamy', ar: 'أحمد العجمي', style: 'Hafs an Asim', baseUrl: 'https://server10.mp3quran.net/ajm/', surahList: null },
+      { id: 'minshawi', name: 'Muhammad Siddiq Al-Minshawi', ar: 'محمد صديق المنشاوي', style: 'Hafs an Asim', baseUrl: 'https://server10.mp3quran.net/minsh/', surahList: null },
+      { id: 'husary', name: 'Mahmoud Khalil Al-Husary', ar: 'محمود خليل الحصري', style: 'Hafs an Asim', baseUrl: 'https://server13.mp3quran.net/husr/', surahList: null },
+      { id: 'abdulbasit', name: 'Abdul Basit Abdus Samad', ar: 'عبدالباسط عبدالصمد', style: 'Murattal', baseUrl: 'https://server7.mp3quran.net/basit/', surahList: null },
+      { id: 'nasser', name: 'Nasser Al-Qatami', ar: 'ناصر القطامي', style: 'Hafs an Asim', baseUrl: 'https://server6.mp3quran.net/qtm/', surahList: null },
+      { id: 'idris', name: 'Idris Abkar', ar: 'إدريس أبكر', style: 'Hafs an Asim', baseUrl: 'https://server6.mp3quran.net/abkr/', surahList: null },
+      { id: 'fares', name: 'Fares Abbad', ar: 'فارس عباد', style: 'Hafs an Asim', baseUrl: 'https://server8.mp3quran.net/frs_a/', surahList: null },
+      { id: 'shatri', name: 'Abu Bakr Al-Shatri', ar: 'أبو بكر الشاطري', style: 'Hafs an Asim', baseUrl: 'https://server11.mp3quran.net/shatri/', surahList: null },
+      { id: 'juhany', name: 'Abdullah Awad Al-Juhany', ar: 'عبدالله عواد الجهني', style: 'Hafs an Asim', baseUrl: 'https://server13.mp3quran.net/jhn/', surahList: null },
+      { id: 'basfar', name: 'Abdullah Basfar', ar: 'عبدالله بصفر', style: 'Hafs an Asim', baseUrl: 'https://server6.mp3quran.net/bsfr/', surahList: null },
+      { id: 'hudhaify', name: 'Ali Al-Hudhaify', ar: 'علي الحذيفي', style: 'Hafs an Asim', baseUrl: 'https://server9.mp3quran.net/hthfi/', surahList: null },
+      { id: 'jibril', name: 'Muhammad Jibril', ar: 'محمد جبريل', style: 'Hafs an Asim', baseUrl: 'https://server8.mp3quran.net/jbrl/', surahList: null },
+      { id: 'ayyoub', name: 'Muhammad Ayyoub', ar: 'محمد أيوب', style: 'Hafs an Asim', baseUrl: 'https://server8.mp3quran.net/ayyub/', surahList: null },
+      { id: 'matrood', name: 'Abdullah Al-Matrood', ar: 'عبدالله المطرود', style: 'Hafs an Asim', baseUrl: 'https://server8.mp3quran.net/mtrod/', surahList: null },
+      { id: 'baleela', name: 'Bandar Baleela', ar: 'بندر بليلة', style: 'Hafs an Asim', baseUrl: 'https://server6.mp3quran.net/balilah/', surahList: null },
+      { id: 'dossary_ibrahim', name: 'Ibrahim Al-Dosari', ar: 'إبراهيم الدوسري', style: 'Warsh an Nafi', baseUrl: 'https://server10.mp3quran.net/ibrahim_dosri/Rewayat-Warsh-A-n-Nafi/', surahList: null },
+      { id: 'khalil', name: 'Khalid Al-Jalil', ar: 'خالد الجليل', style: 'Hafs an Asim', baseUrl: 'https://server10.mp3quran.net/jleel/', surahList: null },
+      { id: 'sahl', name: 'Sahl Yassin', ar: 'سهل ياسين', style: 'Hafs an Asim', baseUrl: 'https://server6.mp3quran.net/shl/', surahList: null },
+      { id: 'hady', name: 'Hani Ar-Rifai', ar: 'هاني الرفاعي', style: 'Hafs an Asim', baseUrl: 'https://server8.mp3quran.net/hani/', surahList: null },
+      { id: 'luhaydan', name: 'Muhammad Al-Luhaidan', ar: 'محمد اللحيدان', style: 'Hafs an Asim', baseUrl: 'https://server8.mp3quran.net/lhdan/', surahList: null },
+      { id: 'salamah', name: 'Yasser Salamah', ar: 'ياسر سلامة', style: 'Hafs an Asim', baseUrl: 'https://server12.mp3quran.net/salamah/Rewayat-Hafs-A-n-Assem/', surahList: null },
+      { id: 'omar_qazabri', name: 'Omar Al-Qazabri', ar: 'عمر القزابري', style: 'Warsh an Nafi', baseUrl: 'https://server9.mp3quran.net/omar_warsh/', surahList: null }
+    ];
+
+    let RECITERS = [...FALLBACK_RECITERS];
+    let recitersLoadedFromApi = false;
+
+    const SURAHS = [
+      { id: 1, name: 'Al-Fatiha', ar: 'الفاتحة', fr: "L'Ouverture", verses: 7, type: 'Meccan' },
+      { id: 2, name: 'Al-Baqara', ar: 'البقرة', fr: 'La Vache', verses: 286, type: 'Medinan' },
+      { id: 3, name: 'Al-Imran', ar: 'آل عمران', fr: "La Famille d'Imran", verses: 200, type: 'Medinan' },
+      { id: 4, name: 'An-Nisa', ar: 'النساء', fr: 'Les Femmes', verses: 176, type: 'Medinan' },
+      { id: 5, name: 'Al-Maida', ar: 'المائدة', fr: 'La Table Servie', verses: 120, type: 'Medinan' },
+      { id: 6, name: 'Al-Anam', ar: 'الأنعام', fr: 'Les Bestiaux', verses: 165, type: 'Meccan' },
+      { id: 7, name: 'Al-Araf', ar: 'الأعراف', fr: 'Les Murailles', verses: 206, type: 'Meccan' },
+      { id: 8, name: 'Al-Anfal', ar: 'الأنفال', fr: 'Le Butin', verses: 75, type: 'Medinan' },
+      { id: 9, name: 'At-Tawba', ar: 'التوبة', fr: 'Le Repentir', verses: 129, type: 'Medinan' },
+      { id: 10, name: 'Yunus', ar: 'يونس', fr: 'Jonas', verses: 109, type: 'Meccan' },
+      { id: 11, name: 'Hud', ar: 'هود', fr: 'Hud', verses: 123, type: 'Meccan' },
+      { id: 12, name: 'Yusuf', ar: 'يوسف', fr: 'Joseph', verses: 111, type: 'Meccan' },
+      { id: 13, name: 'Ar-Rad', ar: 'الرعد', fr: 'Le Tonnerre', verses: 43, type: 'Medinan' },
+      { id: 14, name: 'Ibrahim', ar: 'إبراهيم', fr: 'Abraham', verses: 52, type: 'Meccan' },
+      { id: 15, name: 'Al-Hijr', ar: 'الحجر', fr: 'Al-Hijr', verses: 99, type: 'Meccan' },
+      { id: 16, name: 'An-Nahl', ar: 'النحل', fr: 'Les Abeilles', verses: 128, type: 'Meccan' },
+      { id: 17, name: 'Al-Isra', ar: 'الإسراء', fr: 'Le Voyage Nocturne', verses: 111, type: 'Meccan' },
+      { id: 18, name: 'Al-Kahf', ar: 'الكهف', fr: 'La Caverne', verses: 110, type: 'Meccan' },
+      { id: 19, name: 'Maryam', ar: 'مريم', fr: 'Marie', verses: 98, type: 'Meccan' },
+      { id: 20, name: 'Ta-Ha', ar: 'طه', fr: 'Ta-Ha', verses: 135, type: 'Meccan' },
+      { id: 21, name: 'Al-Anbiya', ar: 'الأنبياء', fr: 'Les Prophètes', verses: 112, type: 'Meccan' },
+      { id: 22, name: 'Al-Hajj', ar: 'الحج', fr: 'Le Pèlerinage', verses: 78, type: 'Medinan' },
+      { id: 23, name: 'Al-Muminun', ar: 'المؤمنون', fr: 'Les Croyants', verses: 118, type: 'Meccan' },
+      { id: 24, name: 'An-Nur', ar: 'النور', fr: 'La Lumière', verses: 64, type: 'Medinan' },
+      { id: 25, name: 'Al-Furqan', ar: 'الفرقان', fr: 'Le Discernement', verses: 77, type: 'Meccan' },
+      { id: 26, name: 'Ash-Shuara', ar: 'الشعراء', fr: 'Les Poètes', verses: 227, type: 'Meccan' },
+      { id: 27, name: 'An-Naml', ar: 'النمل', fr: 'Les Fourmis', verses: 93, type: 'Meccan' },
+      { id: 28, name: 'Al-Qasas', ar: 'القصص', fr: 'Le Récit', verses: 88, type: 'Meccan' },
+      { id: 29, name: 'Al-Ankabut', ar: 'العنكبوت', fr: "L'Araignée", verses: 69, type: 'Meccan' },
+      { id: 30, name: 'Ar-Rum', ar: 'الروم', fr: 'Les Romains', verses: 60, type: 'Meccan' },
+      { id: 31, name: 'Luqman', ar: 'لقمان', fr: 'Luqman', verses: 34, type: 'Meccan' },
+      { id: 32, name: 'As-Sajda', ar: 'السجدة', fr: 'La Prosternation', verses: 30, type: 'Meccan' },
+      { id: 33, name: 'Al-Ahzab', ar: 'الأحزاب', fr: 'Les Coalisés', verses: 73, type: 'Medinan' },
+      { id: 34, name: 'Saba', ar: 'سبأ', fr: 'Saba', verses: 54, type: 'Meccan' },
+      { id: 35, name: 'Fatir', ar: 'فاطر', fr: 'Le Créateur', verses: 45, type: 'Meccan' },
+      { id: 36, name: 'Ya-Sin', ar: 'يس', fr: 'Ya-Sin', verses: 83, type: 'Meccan' },
+      { id: 37, name: 'As-Saffat', ar: 'الصافات', fr: 'Les Rangés', verses: 182, type: 'Meccan' },
+      { id: 38, name: 'Sad', ar: 'ص', fr: 'Sad', verses: 88, type: 'Meccan' },
+      { id: 39, name: 'Az-Zumar', ar: 'الزمر', fr: 'Les Groupes', verses: 75, type: 'Meccan' },
+      { id: 40, name: 'Ghafir', ar: 'غافر', fr: 'Le Pardonneur', verses: 85, type: 'Meccan' },
+      { id: 41, name: 'Fussilat', ar: 'فصلت', fr: 'Les Versets Détaillés', verses: 54, type: 'Meccan' },
+      { id: 42, name: 'Ash-Shura', ar: 'الشورى', fr: 'La Consultation', verses: 53, type: 'Meccan' },
+      { id: 43, name: 'Az-Zukhruf', ar: 'الزخرف', fr: "L'Ornement", verses: 89, type: 'Meccan' },
+      { id: 44, name: 'Ad-Dukhan', ar: 'الدخان', fr: 'La Fumée', verses: 59, type: 'Meccan' },
+      { id: 45, name: 'Al-Jathiya', ar: 'الجاثية', fr: "L'Agenouillée", verses: 37, type: 'Meccan' },
+      { id: 46, name: 'Al-Ahqaf', ar: 'الأحقاف', fr: 'Al-Ahqaf', verses: 35, type: 'Meccan' },
+      { id: 47, name: 'Muhammad', ar: 'محمد', fr: 'Muhammad', verses: 38, type: 'Medinan' },
+      { id: 48, name: 'Al-Fath', ar: 'الفتح', fr: 'La Victoire Éclatante', verses: 29, type: 'Medinan' },
+      { id: 49, name: 'Al-Hujurat', ar: 'الحجرات', fr: 'Les Appartements', verses: 18, type: 'Medinan' },
+      { id: 50, name: 'Qaf', ar: 'ق', fr: 'Qaf', verses: 45, type: 'Meccan' },
+      { id: 51, name: 'Adh-Dhariyat', ar: 'الذاريات', fr: 'Qui Éparpillent', verses: 60, type: 'Meccan' },
+      { id: 52, name: 'At-Tur', ar: 'الطور', fr: 'Le Mont', verses: 49, type: 'Meccan' },
+      { id: 53, name: 'An-Najm', ar: 'النجم', fr: "L'Étoile", verses: 62, type: 'Meccan' },
+      { id: 54, name: 'Al-Qamar', ar: 'القمر', fr: 'La Lune', verses: 55, type: 'Meccan' },
+      { id: 55, name: 'Ar-Rahman', ar: 'الرحمن', fr: 'Le Tout Miséricordieux', verses: 78, type: 'Medinan' },
+      { id: 56, name: 'Al-Waqia', ar: 'الواقعة', fr: "L'Événement", verses: 96, type: 'Meccan' },
+      { id: 57, name: 'Al-Hadid', ar: 'الحديد', fr: 'Le Fer', verses: 29, type: 'Medinan' },
+      { id: 58, name: 'Al-Mujadila', ar: 'المجادلة', fr: 'La Discussion', verses: 22, type: 'Medinan' },
+      { id: 59, name: 'Al-Hashr', ar: 'الحشر', fr: "L'Exode", verses: 24, type: 'Medinan' },
+      { id: 60, name: 'Al-Mumtahana', ar: 'الممتحنة', fr: "L'Éprouvée", verses: 13, type: 'Medinan' },
+      { id: 61, name: 'As-Saff', ar: 'الصف', fr: 'Le Rang', verses: 14, type: 'Medinan' },
+      { id: 62, name: 'Al-Jumua', ar: 'الجمعة', fr: 'Le Vendredi', verses: 11, type: 'Medinan' },
+      { id: 63, name: 'Al-Munafiqun', ar: 'المنافقون', fr: 'Les Hypocrites', verses: 11, type: 'Medinan' },
+      { id: 64, name: 'At-Taghabun', ar: 'التغابن', fr: 'La Grande Perte', verses: 18, type: 'Medinan' },
+      { id: 65, name: 'At-Talaq', ar: 'الطلاق', fr: 'Le Divorce', verses: 12, type: 'Medinan' },
+      { id: 66, name: 'At-Tahrim', ar: 'التحريم', fr: "L'Interdiction", verses: 12, type: 'Medinan' },
+      { id: 67, name: 'Al-Mulk', ar: 'الملك', fr: 'La Royauté', verses: 30, type: 'Meccan' },
+      { id: 68, name: 'Al-Qalam', ar: 'القلم', fr: 'La Plume', verses: 52, type: 'Meccan' },
+      { id: 69, name: 'Al-Haqqa', ar: 'الحاقة', fr: "Celle qui montre la vérité", verses: 52, type: 'Meccan' },
+      { id: 70, name: 'Al-Maarij', ar: 'المعارج', fr: "Les Voies d'Ascension", verses: 44, type: 'Meccan' },
+      { id: 71, name: 'Nuh', ar: 'نوح', fr: 'Noé', verses: 28, type: 'Meccan' },
+      { id: 72, name: 'Al-Jinn', ar: 'الجن', fr: 'Les Djinns', verses: 28, type: 'Meccan' },
+      { id: 73, name: 'Al-Muzzammil', ar: 'المزمل', fr: "L'Enveloppé", verses: 20, type: 'Meccan' },
+      { id: 74, name: 'Al-Muddaththir', ar: 'المدثر', fr: 'Le Revêtu', verses: 56, type: 'Meccan' },
+      { id: 75, name: 'Al-Qiyama', ar: 'القيامة', fr: 'La Résurrection', verses: 40, type: 'Meccan' },
+      { id: 76, name: 'Al-Insan', ar: 'الإنسان', fr: "L'Homme", verses: 31, type: 'Medinan' },
+      { id: 77, name: 'Al-Mursalat', ar: 'المرسلات', fr: 'Les Envoyés', verses: 50, type: 'Meccan' },
+      { id: 78, name: 'An-Naba', ar: 'النبأ', fr: 'La Nouvelle', verses: 40, type: 'Meccan' },
+      { id: 79, name: 'An-Naziat', ar: 'النازعات', fr: 'Les Anges qui arrachent', verses: 46, type: 'Meccan' },
+      { id: 80, name: 'Abasa', ar: 'عبس', fr: "Il s'est renfrogné", verses: 42, type: 'Meccan' },
+      { id: 81, name: 'At-Takwir', ar: 'التكوير', fr: "L'Obscurcissement", verses: 29, type: 'Meccan' },
+      { id: 82, name: 'Al-Infitar', ar: 'الانفطار', fr: 'La Rupture', verses: 19, type: 'Meccan' },
+      { id: 83, name: 'Al-Mutaffifin', ar: 'المطففين', fr: 'Les Fraudeurs', verses: 36, type: 'Meccan' },
+      { id: 84, name: 'Al-Inshiqaq', ar: 'الانشقاق', fr: 'La Déchirure', verses: 25, type: 'Meccan' },
+      { id: 85, name: 'Al-Buruj', ar: 'البروج', fr: 'Les Constellations', verses: 22, type: 'Meccan' },
+      { id: 86, name: 'At-Tariq', ar: 'الطارق', fr: "L'Astre Nocturne", verses: 17, type: 'Meccan' },
+      { id: 87, name: 'Al-Ala', ar: 'الأعلى', fr: 'Le Très-Haut', verses: 19, type: 'Meccan' },
+      { id: 88, name: 'Al-Ghashiya', ar: 'الغاشية', fr: "L'Enveloppante", verses: 26, type: 'Meccan' },
+      { id: 89, name: 'Al-Fajr', ar: 'الفجر', fr: "L'Aube", verses: 30, type: 'Meccan' },
+      { id: 90, name: 'Al-Balad', ar: 'البلد', fr: 'La Cité', verses: 20, type: 'Meccan' },
+      { id: 91, name: 'Ash-Shams', ar: 'الشمس', fr: 'Le Soleil', verses: 15, type: 'Meccan' },
+      { id: 92, name: 'Al-Layl', ar: 'الليل', fr: 'La Nuit', verses: 21, type: 'Meccan' },
+      { id: 93, name: 'Ad-Duha', ar: 'الضحى', fr: 'Le Jour Montant', verses: 11, type: 'Meccan' },
+      { id: 94, name: 'Ash-Sharh', ar: 'الشرح', fr: "L'Ouverture de la Poitrine", verses: 8, type: 'Meccan' },
+      { id: 95, name: 'At-Tin', ar: 'التين', fr: 'Le Figuier', verses: 8, type: 'Meccan' },
+      { id: 96, name: 'Al-Alaq', ar: 'العلق', fr: "L'Adhérence", verses: 19, type: 'Meccan' },
+      { id: 97, name: 'Al-Qadr', ar: 'القدر', fr: 'La Destinée', verses: 5, type: 'Meccan' },
+      { id: 98, name: 'Al-Bayyina', ar: 'البينة', fr: 'La Preuve', verses: 8, type: 'Medinan' },
+      { id: 99, name: 'Az-Zalzala', ar: 'الزلزلة', fr: 'La Secousse', verses: 8, type: 'Medinan' },
+      { id: 100, name: 'Al-Adiyat', ar: 'العاديات', fr: 'Les Coursiers', verses: 11, type: 'Meccan' },
+      { id: 101, name: 'Al-Qaria', ar: 'القارعة', fr: 'Le Fracas', verses: 11, type: 'Meccan' },
+      { id: 102, name: 'At-Takathur', ar: 'التكاثر', fr: 'La Course aux Richesses', verses: 8, type: 'Meccan' },
+      { id: 103, name: 'Al-Asr', ar: 'العصر', fr: 'Le Temps', verses: 3, type: 'Meccan' },
+      { id: 104, name: 'Al-Humaza', ar: 'الهمزة', fr: 'Les Calomniateurs', verses: 9, type: 'Meccan' },
+      { id: 105, name: 'Al-Fil', ar: 'الفيل', fr: "L'Éléphant", verses: 5, type: 'Meccan' },
+      { id: 106, name: 'Quraysh', ar: 'قريش', fr: 'Qoraych', verses: 4, type: 'Meccan' },
+      { id: 107, name: 'Al-Maun', ar: 'الماعون', fr: "L'Ustensile", verses: 7, type: 'Meccan' },
+      { id: 108, name: 'Al-Kawthar', ar: 'الكوثر', fr: "L'Abondance", verses: 3, type: 'Meccan' },
+      { id: 109, name: 'Al-Kafirun', ar: 'الكافرون', fr: 'Les Infidèles', verses: 6, type: 'Meccan' },
+      { id: 110, name: 'An-Nasr', ar: 'النصر', fr: 'Les Secours', verses: 3, type: 'Medinan' },
+      { id: 111, name: 'Al-Masad', ar: 'المسد', fr: 'Les Fibres', verses: 5, type: 'Meccan' },
+      { id: 112, name: 'Al-Ikhlas', ar: 'الإخلاص', fr: 'Le Monothéisme Pur', verses: 4, type: 'Meccan' },
+      { id: 113, name: 'Al-Falaq', ar: 'الفلق', fr: "L'Aube Naissante", verses: 5, type: 'Meccan' },
+      { id: 114, name: 'An-Nas', ar: 'الناس', fr: 'Les Hommes', verses: 6, type: 'Meccan' }
+    ];
+
+    let currentView = 'quran';
+    let quranMode = 'mushaf';
+    let currentMushafPage = parseInt(localStorage.getItem(STORAGE_KEYS.lastMushafPage) || '1', 10) || 1;
+    let currentReciterId = RECITERS[0].id;
+    let viewingReciterId = RECITERS[0].id;
+    let currentSurahId = 1;
+    let readingSurahId = 1;
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let reciterSurahQuery = '';
+    let isPlaying = false;
+    let isLoop = false;
+    let isShuffle = false;
+    let tajwidEnabled = true;
+    let showTranslation = true;
+    let arabicFontSize = parseInt(localStorage.getItem(STORAGE_KEYS.arabicSize) || '30', 10) || 30;
+    let favSurahs = JSON.parse(localStorage.getItem(STORAGE_KEYS.favSurahs) || '[]');
+    let favReciters = JSON.parse(localStorage.getItem(STORAGE_KEYS.favReciters) || '[]');
+
+    const speeds = [0.75, 1, 1.25, 1.5, 2];
+    let speedIndex = 1;
+    const sleepOptions = [0, 15, 30, 45, 60];
+    let sleepIndex = 0;
+    let sleepTimeoutId = null;
+    let toastTimer = null;
+
+    /* =====================================================================
+       FONCTIONS UTILITAIRES
+       ===================================================================== */
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function pad3(n) { return String(n).padStart(3, '0'); }
+    function toArabicDigits(num) {
+      return String(num).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    }
+    function formatTime(seconds) {
+      if (!seconds || isNaN(seconds)) return '00:00';
+      const s = Math.floor(seconds);
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      return hrs > 0 ? `${hrs}:${pad2(mins)}:${pad2(secs)}` : `${pad2(mins)}:${pad2(secs)}`;
+    }
+    function stripBasmalahFromAyah1(text, surahNum, ayahNum) {
+      if (surahNum === 1 || surahNum === 9 || ayahNum !== 1) return text;
+      // Supprime toute variante Unicode de la Basmalah (tashkil, alif wasla, alef suscrit, BOM, espaces)
+      const basmalahRegex = /^[\uFEFF\s]*ب[\u064B-\u065F\u0670]*س[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*\s+[اٱأإ][\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ه[\u064B-\u065F\u0670]*\s+[اٱأإ][\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ر[\u064B-\u065F\u0670]*ح[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*\s+[اٱأإ][\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ر[\u064B-\u065F\u0670]*ح[\u064B-\u065F\u0670]*ي[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*[\s\u00A0]*/u;
+      let cleaned = text.replace(basmalahRegex, '').trim();
+      // Secours : si l'API renvoie les 4 premiers mots exacts de la Basmalah
+      if (cleaned === text.trim()) {
+        const words = text.trim().split(/\s+/);
+        if (words.length > 4) {
+          const firstWordPlain = words[0].replace(/[\u064B-\u065F\u0670\uFEFF]/g, '');
+          const fourthWordPlain = words[3].replace(/[\u064B-\u065F\u0670]/g, '');
+          if (firstWordPlain === 'بسم' && (fourthWordPlain === 'الرحيم' || fourthWordPlain === 'ٱلرحيم')) {
+            cleaned = words.slice(4).join(' ').trim();
+          }
+        }
+      }
+      return cleaned;
+    }
+    function showToast(msg, actionLabel, actionCb, secondaryLabel, secondaryCb) {
+      const banner = document.getElementById('toastBanner');
+      const messageEl = document.getElementById('toastMessage');
+      const btn = document.getElementById('toastActionBtn');
+      const secBtn = document.getElementById('toastSecondaryBtn');
+      if (!banner || !messageEl) return;
+
+      messageEl.textContent = msg;
+      if (actionLabel && typeof actionCb === 'function') {
+        btn.textContent = actionLabel;
+        btn.onclick = () => { banner.classList.add('hidden'); actionCb(); };
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+      if (secondaryLabel && typeof secondaryCb === 'function') {
+        secBtn.textContent = secondaryLabel;
+        secBtn.onclick = () => { banner.classList.add('hidden'); secondaryCb(); };
+        secBtn.classList.remove('hidden');
+      } else {
+        secBtn.classList.add('hidden');
+      }
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), actionLabel ? 6000 : 2800);
+    }
+
+    /* =====================================================================
+       COLORATION TAJWID SÛRE (Aucune lettre ni haraka modifiée, sans balises imbriquées)
+       ===================================================================== */
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function applyTajwidColors(arabicText) {
+      // Une seule passe regex pour éviter d'injecter un <span> à l'intérieur d'un autre <span>
+      const pattern = /([\u0621-\u064A]?[ًٌٍَُِْۡ]?[ۭۢ]|[قطبجد][ْۡ]|ن[ْۡ]?\s?[تثجدذزسشصضطظفقك]|[نم]ّ[َُِٰ]?|[ًٌٍ]|[\u0621-\u064A]?[َُِ]?[ٰٓ]|ٱ)/gu;
+
+      let result = '';
+      let lastIndex = 0;
+      let match;
+
+      while ((match = pattern.exec(arabicText)) !== null) {
+        if (match.index > lastIndex) {
+          result += escapeHtml(arabicText.slice(lastIndex, match.index));
+        }
+
+        const token = match[0];
+        let cls = '';
+        if (token === 'ٱ') {
+          cls = 'tj-silent';
+        } else if (/[ۭۢ]/.test(token)) {
+          cls = 'tj-iqlab';
+        } else if (/^[قطبجد][ْۡ]$/.test(token)) {
+          cls = 'tj-qalqalah';
+        } else if (/^ن[ْۡ]?\s?[تثجدذزسشصضطظفقك]$/.test(token)) {
+          cls = 'tj-ikhfa';
+        } else if (/^[نم]ّ/.test(token) || /^[ًٌٍ]$/.test(token)) {
+          cls = 'tj-ghunnah';
+        } else if (/[ٰٓ]/.test(token)) {
+          cls = 'tj-madd';
+        }
+
+        result += cls
+          ? `<span class="${cls}">${escapeHtml(token)}</span>`
+          : escapeHtml(token);
+
+        lastIndex = pattern.lastIndex;
+      }
+
+      if (lastIndex < arabicText.length) {
+        result += escapeHtml(arabicText.slice(lastIndex));
+      }
+
+      return result;
+    }
+
+    /* =====================================================================
+       NAVIGATION PRINCIPALE
+       ===================================================================== */
+    function switchView(view) {
+      currentView = view;
+      ['viewQuran', 'viewReader', 'viewReciters', 'viewReciterDetail', 'viewTajwid', 'viewFavorites'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const viewMap = {
+        quran: 'viewQuran',
+        reader: 'viewReader',
+        reciters: 'viewReciters',
+        reciterDetail: 'viewReciterDetail',
+        tajwid: 'viewTajwid',
+        favorites: 'viewFavorites'
+      };
+      const targetEl = document.getElementById(viewMap[view]);
+      if (targetEl) targetEl.classList.remove('hidden');
+
+      const titles = {
+        quran: ['Le Saint Coran', quranMode === 'mushaf' ? 'Lecture Mushaf authentique (Pages 1 à 604) avec code couleur Tajwid' : 'Liste complète des 114 sourates avec traduction française'],
+        reader: [`Sourate ${readingSurahId} — ${getSurah(readingSurahId).name}`, 'Lecture du texte Uthmani officiel (AlQuran Cloud API)'],
+        reciters: [`Récitateurs (${RECITERS.length})`, 'Cliquez sur un récitateur pour voir uniquement les sourates qu\'il a réellement récitées'],
+        reciterDetail: [getReciter(viewingReciterId).name, `${getReciterAvailableSurahs(viewingReciterId).length} sourates réellement enregistrées par ce récitateur`],
+        tajwid: ['Règles de Tajwid & Waqf', 'Guide visuel complet avec exemples en arabe et signes d\'arrêt'],
+        favorites: ['Vos Favoris', 'Sourates et récitateurs enregistrés']
+      };
+      document.getElementById('viewTitle').textContent = titles[view][0];
+      document.getElementById('viewSubtitle').textContent = titles[view][1];
+
+      // Barre de recherche globale affichée uniquement sur quran (mode sourates) & reciters
+      const hideSearch = view === 'reader' || view === 'reciterDetail' || view === 'tajwid' || view === 'favorites' || (view === 'quran' && quranMode === 'mushaf');
+      document.getElementById('headerSearchWrap').classList.toggle('hidden', hideSearch);
+
+      const activeTab = view === 'reader' ? 'quran' : view === 'reciterDetail' ? 'reciters' : view;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === activeTab;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emeraldDeep-800 text-goldAccent-300 border border-goldAccent-500/30'
+          : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-emerald-100/75 hover:bg-emeraldDeep-800/60 hover:text-white border border-transparent';
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === activeTab;
+        btn.classList.toggle('text-goldAccent-400', active);
+        btn.classList.toggle('text-emerald-200/60', !active);
+      });
+
+      if (view === 'quran') {
+        if (quranMode === 'mushaf') loadMushafPage(currentMushafPage);
+        else renderQuranSurahs();
+      }
+      if (view === 'reciters') renderReciters();
+      if (view === 'favorites') renderFavorites();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setQuranMode(mode) {
+      quranMode = mode;
+      const isMushaf = mode === 'mushaf';
+      document.getElementById('mushafModeWrap').classList.toggle('hidden', !isMushaf);
+      document.getElementById('surahsModeWrap').classList.toggle('hidden', isMushaf);
+
+      document.getElementById('modeMushafBtn').className = isMushaf
+        ? 'px-4 py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-goldAccent-300 to-goldAccent-500 text-emeraldDeep-950 shadow'
+        : 'px-4 py-2 rounded-xl text-xs font-semibold transition-all text-emerald-100/80 hover:bg-emeraldDeep-800';
+      document.getElementById('modeSurahsBtn').className = !isMushaf
+        ? 'px-4 py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-goldAccent-300 to-goldAccent-500 text-emeraldDeep-950 shadow'
+        : 'px-4 py-2 rounded-xl text-xs font-semibold transition-all text-emerald-100/80 hover:bg-emeraldDeep-800';
+
+      document.getElementById('headerSearchWrap').classList.toggle('hidden', isMushaf);
+      if (isMushaf) loadMushafPage(currentMushafPage);
+      else renderQuranSurahs();
+    }
+
+    /* =====================================================================
+       MUSHAF PAR PAGE (1 À 604) — API OFFICIELLE ALQURAN CLOUD
+       ===================================================================== */
+    async function loadMushafPage(pageNum) {
+      const p = Math.min(604, Math.max(1, parseInt(pageNum, 10) || 1));
+      currentMushafPage = p;
+      localStorage.setItem(STORAGE_KEYS.lastMushafPage, String(p));
+
+      document.getElementById('mushafPageInput').value = p;
+      document.getElementById('mushafFooterPage').textContent = `${p}`;
+      document.getElementById('mushafLoading').classList.remove('hidden');
+      document.getElementById('mushafError').classList.add('hidden');
+      document.getElementById('mushafPageContainer').classList.add('hidden');
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`);
+        if (!res.ok) throw new Error('HTTP error');
+        const json = await res.json();
+        if (!json.data || !json.data.ayahs || !json.data.ayahs.length) throw new Error('Invalid data');
+
+        const ayahs = json.data.ayahs;
+        const firstAyah = ayahs[0];
+        document.getElementById('mushafJuzLabel').textContent = `Juzz ${firstAyah.juz}`;
+        document.getElementById('mushafHizbLabel').textContent = `Hizb ${Math.ceil(firstAyah.hizbQuarter / 4)}`;
+        document.getElementById('mushafSurahHeader').textContent = firstAyah.surah.englishName || getSurah(firstAyah.surah.number).name;
+
+        let html = '';
+        let lastSurahNum = null;
+
+        ayahs.forEach(ayah => {
+          const sNum = ayah.surah.number;
+          if (sNum !== lastSurahNum) {
+            lastSurahNum = sNum;
+            // Si on commence au verset 1 d'une sourate sur cette page, afficher sa bannière & Basmalah séparée
+            if (ayah.numberInSurah === 1) {
+              html += `<div class="mushaf-surah-banner my-4 py-2 px-4 rounded-xl text-center font-bold" style="font-size: 0.85em">${escapeHtml(ayah.surah.name)}</div>`;
+              if (sNum !== 9) {
+                const basmalahSource = sNum === 1 ? ayah.text : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+                const basmalahSize = sNum === 1 ? '0.68em' : '0.92em';
+                const basmalahMargin = sNum === 1 ? 'my-3' : 'my-2';
+                html += `<div class="text-center text-slate-800 ${basmalahMargin}" style="font-size: ${basmalahSize}">${applyTajwidColors(basmalahSource)}</div>`;
+              }
+            }
+          }
+
+          if (sNum === 1 && ayah.numberInSurah === 1) {
+            html += `<span class="ayah-number">${toArabicDigits(ayah.numberInSurah)}</span> `;
+            return;
+          }
+
+          const cleanText = stripBasmalahFromAyah1(ayah.text, sNum, ayah.numberInSurah);
+          html += `${applyTajwidColors(cleanText)} <span class="ayah-number">${toArabicDigits(ayah.numberInSurah)}</span> `;
+        });
+
+        const container = document.getElementById('mushafTextContent');
+        container.innerHTML = html;
+        container.style.fontSize = `${arabicFontSize}px`;
+        container.classList.toggle('tajwid-active', tajwidEnabled);
+
+        document.getElementById('mushafLoading').classList.add('hidden');
+        document.getElementById('mushafPageContainer').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('mushafLoading').classList.add('hidden');
+        document.getElementById('mushafError').classList.remove('hidden');
+      }
+    }
+
+    function changeMushafPage(pageNum) {
+      if (pageNum < 1 || pageNum > 604) return;
+      loadMushafPage(pageNum);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToMushafPageInput() {
+      const val = parseInt(document.getElementById('mushafPageInput').value, 10);
+      if (isNaN(val) || val < 1 || val > 604) {
+        showToast('Veuillez entrer un numéro de page entre 1 et 604.');
+        return;
+      }
+      changeMushafPage(val);
+    }
+
+    function getReciter(id = currentReciterId) {
+      return RECITERS.find(r => r.id === id) || RECITERS[0];
+    }
+
+    function getSurah(id = currentSurahId) {
+      return SURAHS.find(s => s.id === id) || SURAHS[0];
+    }
+
+    function getAudioUrl(reciterId, surahId) {
+      return `${getReciter(reciterId).baseUrl}${pad3(surahId)}.mp3`;
+    }
+
+    function getReciterAvailableSurahs(reciterId) {
+      const r = getReciter(reciterId);
+      if (Array.isArray(r.surahList) && r.surahList.length > 0) {
+        return SURAHS.filter(s => r.surahList.includes(s.id));
+      }
+      return SURAHS;
+    }
+
+    async function loadAllRecitersFromApi() {
+      if (recitersLoadedFromApi) return;
+      try {
+        const [frRes, arRes] = await Promise.all([
+          fetch('https://www.mp3quran.net/api/v3/reciters?language=fr'),
+          fetch('https://www.mp3quran.net/api/v3/reciters?language=ar')
+        ]);
+        if (!frRes.ok) throw new Error('API FR error');
+        const frJson = await frRes.json();
+        const arJson = arRes.ok ? await arRes.json() : { reciters: [] };
+
+        const arNameMap = new Map();
+        (arJson.reciters || []).forEach(r => arNameMap.set(r.id, r.name));
+
+        const apiReciters = [];
+        (frJson.reciters || []).forEach(r => {
+          if (!r.moshaf || !r.moshaf.length) return;
+          const m = r.moshaf[0];
+          const server = m.server ? (m.server.endsWith('/') ? m.server : m.server + '/') : '';
+          if (!server) return;
+          const surahList = (m.surah_list || '')
+            .split(',')
+            .map(x => parseInt(x.trim(), 10))
+            .filter(n => !isNaN(n) && n >= 1 && n <= 114);
+          if (!surahList.length) return;
+
+          apiReciters.push({
+            id: `mp3q_${r.id}_${m.id}`,
+            name: r.name,
+            ar: arNameMap.get(r.id) || r.name,
+            style: m.name || 'Hafs an Asim',
+            baseUrl: server,
+            surahList: surahList.sort((a, b) => a - b)
+          });
+        });
+
+        if (apiReciters.length > 0) {
+          // Place Hazza Al Balushi, Islam Sobhi, Saad Al-Ghamdi et Yasser Al-Dosari tout en haut de la liste
+          apiReciters.sort((a, b) => {
+            const score = (x) => {
+              const n = (x.name || '').toLowerCase();
+              const ar = x.ar || '';
+              if (n.includes('hazza') || ar.includes('هزاع')) return 0;
+              if (n.includes('islam sobhi') || ar.includes('إسلام صبحي')) return 1;
+              if (n.includes('ghamdi') || n.includes('ghamidi') || ar.includes('سعد الغامدي')) return 2;
+              if (n.includes('yasser') && (n.includes('dosari') || n.includes('dossari')) || ar.includes('ياسر الدوسري')) return 3;
+              return 4;
+            };
+            return score(a) - score(b);
+          });
+
+          const prevReciter = getReciter(currentReciterId);
+          RECITERS = apiReciters;
+          recitersLoadedFromApi = true;
+
+          // Essaie de conserver le récitateur actif
+          const matched = RECITERS.find(x => x.id === currentReciterId) ||
+            RECITERS.find(x => prevReciter && (x.name.toLowerCase().includes(prevReciter.name.toLowerCase().split(' ')[0])));
+          if (matched) currentReciterId = matched.id;
+          else currentReciterId = RECITERS[0].id;
+
+          const labelEl = document.getElementById('sidebarRecitersLabel');
+          if (labelEl) labelEl.textContent = `Récitateurs (${RECITERS.length})`;
+
+          if (currentView === 'reciters') {
+            document.getElementById('viewTitle').textContent = `Récitateurs (${RECITERS.length})`;
+            renderReciters();
+          } else if (currentView === 'reciterDetail') {
+            const stillExists = RECITERS.find(x => x.id === viewingReciterId);
+            if (!stillExists) viewingReciterId = currentReciterId;
+            renderReciterSurahs();
+          }
+          updatePlayerUI();
+        }
+      } catch (err) {
+        // Fallback silencieux sur la liste locale si l'API est inaccessible
+      }
+    }
+
+    function toggleTajwid() {
+      tajwidEnabled = !tajwidEnabled;
+      document.getElementById('readerVerses').classList.toggle('tajwid-active', tajwidEnabled);
+      document.getElementById('mushafTextContent').classList.toggle('tajwid-active', tajwidEnabled);
+      document.getElementById('tajwidLegend').classList.toggle('hidden', !tajwidEnabled);
+      document.querySelectorAll('.mushaf-legend').forEach(el => el.classList.toggle('hidden', !tajwidEnabled));
+      const btn = document.getElementById('toggleTajwidBtn');
+      const mBtn = document.getElementById('mushafTajwidBtn');
+      const labelHtml = `<span class="w-2.5 h-2.5 rounded-full ${tajwidEnabled ? 'bg-goldAccent-400' : 'bg-emerald-700'}"></span> Code couleur Tajwid : ${tajwidEnabled ? 'ON' : 'OFF'}`;
+      if (btn) {
+        btn.innerHTML = labelHtml;
+        btn.className = tajwidEnabled
+          ? 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-goldAccent-500/15 border-goldAccent-500/50 text-goldAccent-300'
+          : 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-emeraldDeep-800 border-emeraldDeep-700 text-emerald-200/70';
+      }
+      if (mBtn) {
+        mBtn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${tajwidEnabled ? 'bg-goldAccent-400' : 'bg-emerald-700'}"></span> Tajwid : ${tajwidEnabled ? 'ON' : 'OFF'}`;
+      }
+    }
+
+    function toggleTranslation() {
+      showTranslation = !showTranslation;
+      document.querySelectorAll('.ayah-fr').forEach(el => el.classList.toggle('hidden', !showTranslation));
+      document.getElementById('toggleTransBtn').textContent = `Traduction FR : ${showTranslation ? 'ON' : 'OFF'}`;
+    }
+
+    function changeArabicSize(delta) {
+      arabicFontSize = Math.min(48, Math.max(22, arabicFontSize + delta));
+      localStorage.setItem(STORAGE_KEYS.arabicSize, String(arabicFontSize));
+      document.getElementById('arabicSizeLabel').textContent = arabicFontSize;
+      document.getElementById('mushafSizeLabel').textContent = arabicFontSize;
+      document.querySelectorAll('.arabic-ayah').forEach(el => el.style.fontSize = `${arabicFontSize}px`);
+      document.getElementById('mushafTextContent').style.fontSize = `${arabicFontSize}px`;
+    }
+
+    function updateLastReadBanner() {
+      const last = parseInt(localStorage.getItem(STORAGE_KEYS.lastRead) || '0', 10);
+      const banner = document.getElementById('lastReadBanner');
+      if (last >= 1 && last <= 114) {
+        const s = getSurah(last);
+        document.getElementById('lastReadBannerText').textContent = `Sourate ${s.id} : ${s.name} (${s.ar}) — ${s.fr}`;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function openLastReadSurah() {
+      const last = parseInt(localStorage.getItem(STORAGE_KEYS.lastRead) || '1', 10);
+      openSurahReader(last);
+    }
+
+    /* =====================================================================
+       VUE 1B : LISTE DES 114 SOURATES & LECTEUR SOURATE PAR SOURATE (FR)
+       ===================================================================== */
+    function renderQuranSurahs() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = SURAHS.filter(s => {
+        const matchType = currentFilter === 'all' || s.type === currentFilter;
+        const matchSearch = !q ||
+          String(s.id).includes(q) ||
+          s.name.toLowerCase().includes(q) ||
+          s.fr.toLowerCase().includes(q) ||
+          s.ar.includes(q);
+        return matchType && matchSearch;
+      });
+
+      const grid = document.getElementById('quranSurahsGrid');
+      const empty = document.getElementById('quranSurahsEmpty');
+      if (!grid || !empty) return;
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(s => {
+        const isFav = favSurahs.includes(s.id);
+        return `
+          <div onclick="openSurahReader(${s.id})" class="p-4 rounded-2xl border border-emeraldDeep-800 bg-emeraldDeep-900/80 hover:border-goldAccent-500/45 hover:bg-emeraldDeep-850 transition-all cursor-pointer flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl shrink-0 bg-emeraldDeep-800 border border-goldAccent-500/25 text-goldAccent-300 flex items-center justify-center font-bold text-sm">
+                ${s.id}
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm text-white truncate">${s.name}</p>
+                <p class="text-xs text-emerald-200/70 truncate">${s.fr} • ${s.verses} versets</p>
+                <p class="text-[10px] text-goldAccent-400/80 mt-0.5">${s.type === 'Meccan' ? 'Mecquoise' : 'Médinoise'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-arabic text-2xl text-goldAccent-300">${s.ar}</span>
+              <button onclick="event.stopPropagation(); toggleSurahFavorite(${s.id})" class="p-1.5 rounded-full ${isFav ? 'text-goldAccent-400' : 'text-emerald-200/35 hover:text-goldAccent-300'}" title="Favori">
+                <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openSurahReader(surahId) {
+      const id = Math.min(114, Math.max(1, parseInt(surahId, 10) || 1));
+      readingSurahId = id;
+      localStorage.setItem(STORAGE_KEYS.lastRead, String(id));
+      updateLastReadBanner();
+
+      const s = getSurah(id);
+      document.getElementById('readerSurahAr').textContent = s.ar;
+      document.getElementById('readerSurahName').textContent = `${s.id}. ${s.name}`;
+      document.getElementById('readerSurahMeta').textContent = `${s.fr} • ${s.type === 'Meccan' ? 'Mecquoise' : 'Médinoise'} • ${s.verses} versets`;
+      document.getElementById('readerBasmalaWrap').classList.toggle('hidden', id === 1 || id === 9);
+      updateReaderFavIcon();
+
+      switchView('reader');
+
+      const loading = document.getElementById('readerLoading');
+      const errorBox = document.getElementById('readerError');
+      const versesWrap = document.getElementById('readerVerses');
+      const navFooter = document.getElementById('readerNavFooter');
+
+      loading.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      versesWrap.innerHTML = '';
+      navFooter.classList.add('hidden');
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}/editions/quran-uthmani,fr.hamidullah`);
+        if (!res.ok) throw new Error('HTTP error');
+        const json = await res.json();
+        if (!json.data || json.data.length < 2) throw new Error('Invalid surah response');
+
+        const arAyahs = json.data[0].ayahs;
+        const frAyahs = json.data[1].ayahs;
+
+        versesWrap.classList.toggle('tajwid-active', tajwidEnabled);
+        versesWrap.innerHTML = arAyahs.map((ayah, idx) => {
+          const cleanAr = stripBasmalahFromAyah1(ayah.text, id, ayah.numberInSurah);
+          const frText = frAyahs[idx] ? frAyahs[idx].text : '';
+          return `
+            <article class="p-5 sm:p-6 rounded-2xl bg-emeraldDeep-900/85 border border-emeraldDeep-800 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-emeraldDeep-800/80">
+                <span class="px-2.5 py-0.5 rounded-full bg-goldAccent-500/15 border border-goldAccent-500/30 text-xs font-bold text-goldAccent-300">Verset ${ayah.numberInSurah}</span>
+                <span class="font-arabic text-base text-goldAccent-400">﴿${toArabicDigits(ayah.numberInSurah)}﴾</span>
+              </div>
+              <p class="arabic-ayah font-arabic text-right text-white" style="font-size: ${arabicFontSize}px">
+                ${applyTajwidColors(cleanAr)} <span class="ayah-number">﴿${toArabicDigits(ayah.numberInSurah)}﴾</span>
+              </p>
+              <p class="ayah-fr text-sm text-emerald-100/80 leading-relaxed pt-2 border-t border-emeraldDeep-800/60 ${showTranslation ? '' : 'hidden'}">
+                ${escapeHtml(frText)}
+              </p>
+            </article>
+          `;
+        }).join('');
+
+        loading.classList.add('hidden');
+        navFooter.classList.remove('hidden');
+        const prevBtn = document.getElementById('readerPrevBtn');
+        const nextBtn = document.getElementById('readerNextBtn');
+        if (prevBtn) prevBtn.classList.toggle('invisible', id <= 1);
+        if (nextBtn) nextBtn.classList.toggle('invisible', id >= 114);
+      } catch (err) {
+        loading.classList.add('hidden');
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    /* =====================================================================
+       VUE 2 & 2B : RÉCITATEURS & PAGE DÉDIÉE (114 SOURATES)
+       ===================================================================== */
+    function renderReciters() {
+      const q = searchQuery.trim().toLowerCase();
+      const sorted = [...RECITERS].sort((a, b) => (favReciters.includes(b.id) ? 1 : 0) - (favReciters.includes(a.id) ? 1 : 0))
+        .filter(r => !q || r.name.toLowerCase().includes(q) || r.ar.includes(q));
+
+      document.getElementById('recitersGrid').innerHTML = sorted.map(r => {
+        const isFav = favReciters.includes(r.id);
+        const count = Array.isArray(r.surahList) && r.surahList.length ? r.surahList.length : 114;
+        return `
+          <div onclick="openReciterDetail('${r.id}')" class="p-4 rounded-2xl border border-emeraldDeep-800 bg-emeraldDeep-900/80 hover:border-goldAccent-500/45 hover:bg-emeraldDeep-850 transition-all cursor-pointer flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl shrink-0 bg-emeraldDeep-800 border border-emeraldDeep-700 text-goldAccent-300 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm text-white truncate">${r.name}</p>
+                <p class="font-arabic text-base text-goldAccent-300/90 leading-snug truncate">${r.ar}</p>
+                <p class="text-[11px] text-emerald-200/55">${r.style} • ${count} sourates</p>
+              </div>
+            </div>
+            <button onclick="event.stopPropagation(); toggleReciterFavorite('${r.id}')" class="p-2 rounded-full ${isFav ? 'text-goldAccent-400' : 'text-emerald-200/35 hover:text-goldAccent-300'}">
+              <svg class="w-5 h-5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openReciterDetail(reciterId) {
+      viewingReciterId = reciterId;
+      reciterSurahQuery = '';
+      document.getElementById('reciterSurahSearch').value = '';
+      const r = getReciter(reciterId);
+      const availCount = getReciterAvailableSurahs(reciterId).length;
+
+      document.getElementById('detailReciterName').textContent = r.name;
+      document.getElementById('detailReciterAr').textContent = r.ar;
+      document.getElementById('detailReciterStyle').textContent = `Riwaya : ${r.style} • ${availCount} sourates réellement enregistrées`;
+      updateDetailReciterFavIcon();
+      renderReciterSurahs();
+      switchView('reciterDetail');
+    }
+
+    function renderReciterSurahs() {
+      const q = reciterSurahQuery.trim().toLowerCase();
+      const available = getReciterAvailableSurahs(viewingReciterId);
+      const filtered = available.filter(s => !q || String(s.id).includes(q) || s.name.toLowerCase().includes(q) || s.fr.toLowerCase().includes(q) || s.ar.includes(q));
+
+      document.getElementById('reciterSurahsGrid').innerHTML = filtered.length
+        ? filtered.map(s => {
+            const isCurrent = currentReciterId === viewingReciterId && currentSurahId === s.id;
+            return `
+              <div onclick="playSurahForReciter('${viewingReciterId}', ${s.id})" class="p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                isCurrent
+                  ? 'bg-emeraldDeep-800 border-goldAccent-500/70 shadow-lg'
+                  : 'bg-emeraldDeep-900/80 border-emeraldDeep-800 hover:border-goldAccent-500/40'
+              }">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center ${isCurrent ? 'bg-goldAccent-500 text-emeraldDeep-950' : 'bg-emeraldDeep-800 text-goldAccent-300'} font-bold text-xs">
+                    ${isCurrent && isPlaying ? '❚❚' : s.id}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-white truncate">${s.name}</p>
+                    <p class="text-[11px] text-emerald-200/65 truncate">${s.fr} • ${s.verses} v.</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="font-arabic text-xl text-goldAccent-300/95">${s.ar}</span>
+                  <span class="w-8 h-8 rounded-full bg-goldAccent-500/15 text-goldAccent-300 flex items-center justify-center">
+                    <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-sm text-emerald-200/60 col-span-full py-6 text-center">Aucune sourate trouvée pour ce récitateur.</p>';
+    }
+
+    function playSurahForReciter(reciterId, surahId) {
+      currentReciterId = reciterId;
+      playSurah(surahId);
+      openFullscreenPlayer();
+    }
+
+    /* =====================================================================
+       FAVORIS
+       ===================================================================== */
+    function renderFavorites() {
+      const rFavs = RECITERS.filter(r => favReciters.includes(r.id));
+      const sFavs = SURAHS.filter(s => favSurahs.includes(s.id));
+
+      document.getElementById('favRecitersGrid').innerHTML = rFavs.length
+        ? rFavs.map(r => `
+            <div onclick="openReciterDetail('${r.id}')" class="p-4 rounded-2xl border border-emeraldDeep-800 bg-emeraldDeep-900/80 hover:border-goldAccent-500/40 cursor-pointer flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-sm text-white">${r.name}</p>
+                <p class="font-arabic text-base text-goldAccent-300">${r.ar}</p>
+              </div>
+              <button onclick="event.stopPropagation(); toggleReciterFavorite('${r.id}')" class="text-goldAccent-400 p-2">♥</button>
+            </div>
+          `).join('')
+        : '<p class="text-sm text-emerald-200/50 col-span-full">Aucun récitateur favori.</p>';
+
+      document.getElementById('favSurahsGrid').innerHTML = sFavs.length
+        ? sFavs.map(s => `
+            <div onclick="openSurahReader(${s.id})" class="p-4 rounded-2xl border border-emeraldDeep-800 bg-emeraldDeep-900/80 hover:border-goldAccent-500/40 cursor-pointer flex items-center justify-between gap-2">
+              <div>
+                <p class="font-semibold text-sm text-white">${s.id}. ${s.name}</p>
+                <p class="text-xs text-emerald-200/70">${s.fr}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-arabic text-xl text-goldAccent-300">${s.ar}</span>
+                <button onclick="event.stopPropagation(); playSurah(${s.id})" class="px-2.5 py-1.5 rounded-lg bg-goldAccent-500/20 text-goldAccent-300 text-xs font-semibold">▶</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-sm text-emerald-200/50 col-span-full">Aucune sourate favorite.</p>';
+      updateFavBadge();
+    }
+
+    function toggleSurahFavorite(id) {
+      favSurahs = favSurahs.includes(id) ? favSurahs.filter(x => x !== id) : [...favSurahs, id];
+      localStorage.setItem(STORAGE_KEYS.favSurahs, JSON.stringify(favSurahs));
+      updateFavBadge();
+      updateReaderFavIcon();
+      if (currentView === 'quran') renderQuranSurahs();
+      if (currentView === 'favorites') renderFavorites();
+    }
+
+    function toggleReciterFavorite(id) {
+      favReciters = favReciters.includes(id) ? favReciters.filter(x => x !== id) : [...favReciters, id];
+      localStorage.setItem(STORAGE_KEYS.favReciters, JSON.stringify(favReciters));
+      updateFavBadge();
+      updateDetailReciterFavIcon();
+      if (currentView === 'reciters') renderReciters();
+      if (currentView === 'favorites') renderFavorites();
+    }
+
+    function updateFavBadge() {
+      document.getElementById('sidebarFavCount').textContent = favSurahs.length + favReciters.length;
+    }
+
+    function updateReaderFavIcon() {
+      const isFav = favSurahs.includes(readingSurahId);
+      document.getElementById('readerFavBtn').innerHTML = `<svg class="w-4 h-4 ${isFav ? 'text-goldAccent-400' : ''}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`;
+    }
+
+    function updateDetailReciterFavIcon() {
+      const isFav = favReciters.includes(viewingReciterId);
+      document.getElementById('detailReciterFavBtn').innerHTML = `<svg class="w-5 h-5 ${isFav ? 'text-goldAccent-400' : ''}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`;
+    }
+
+    /* =====================================================================
+       LECTEUR AUDIO
+       ===================================================================== */
+    function updatePlayerUI() {
+      const s = getSurah();
+      const r = getReciter();
+      const url = getAudioUrl(r.id, s.id);
+
+      document.getElementById('sidebarReciterName').textContent = r.name;
+      document.getElementById('sidebarReciterAr').textContent = r.ar;
+      document.getElementById('playerSurahNum').textContent = pad2(s.id);
+      document.getElementById('playerSurahName').textContent = s.name;
+      document.getElementById('playerSurahAr').textContent = s.ar;
+      document.getElementById('playerReciterName').textContent = r.name;
+
+      document.getElementById('fsSurahNum').textContent = `Sourate ${s.id}`;
+      document.getElementById('fsSurahAr').textContent = s.ar;
+      document.getElementById('fsSurahName').textContent = s.name;
+      document.getElementById('fsSurahFr').textContent = s.fr;
+      document.getElementById('fsReciterName').textContent = r.name;
+      document.getElementById('fsRevelationInfo').textContent = `${s.type === 'Meccan' ? 'Mecquoise' : 'Médinoise'} • ${s.verses} versets`;
+
+      document.getElementById('downloadLink').href = url;
+      document.getElementById('fsDownloadLink').href = url;
+
+      if (currentView === 'reciterDetail') renderReciterSurahs();
+    }
+
+    function setLoadingState(loading) {
+      document.getElementById('loadingSpinner').classList.toggle('hidden', !loading);
+      if (loading) {
+        document.getElementById('playIcon').classList.add('hidden');
+        document.getElementById('pauseIcon').classList.add('hidden');
+      } else {
+        updatePlayPauseIcons();
+      }
+    }
+
+    function updatePlayPauseIcons() {
+      document.getElementById('playIcon').classList.toggle('hidden', isPlaying);
+      document.getElementById('pauseIcon').classList.toggle('hidden', !isPlaying);
+      document.getElementById('fsPlayIcon').classList.toggle('hidden', isPlaying);
+      document.getElementById('fsPauseIcon').classList.toggle('hidden', !isPlaying);
+      document.getElementById('waveContainer').classList.toggle('wave-paused', !isPlaying);
+      if (currentView === 'reciterDetail') renderReciterSurahs();
+    }
+
+    function playSurah(surahId, startAt = 0) {
+      currentSurahId = surahId;
+      audio.src = getAudioUrl(currentReciterId, surahId);
+      audio.playbackRate = speeds[speedIndex];
+      updatePlayerUI();
+      setLoadingState(true);
+      audio.play().then(() => {
+        if (startAt > 0) audio.currentTime = startAt;
+        isPlaying = true;
+        setLoadingState(false);
+        localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify({ reciterId: currentReciterId, surahId: currentSurahId, position: Math.floor(audio.currentTime || 0) }));
+      }).catch(() => {
+        setLoadingState(false);
+        isPlaying = false;
+        updatePlayPauseIcons();
+      });
+    }
+
+    function togglePlay() {
+      if (!audio.src) { playSurah(currentSurahId); return; }
+      if (audio.paused) {
+        audio.play().then(() => { isPlaying = true; updatePlayPauseIcons(); });
+      } else {
+        audio.pause();
+        isPlaying = false;
+        updatePlayPauseIcons();
+      }
+    }
+
+    function nextSurah() {
+      const available = getReciterAvailableSurahs(currentReciterId).map(s => s.id);
+      if (isShuffle) {
+        playSurah(available[Math.floor(Math.random() * available.length)]);
+        return;
+      }
+      const idx = available.indexOf(currentSurahId);
+      const nextId = idx >= 0 && idx < available.length - 1 ? available[idx + 1] : available[0];
+      playSurah(nextId);
+    }
+
+    function prevSurah() {
+      if (audio.currentTime > 5) { audio.currentTime = 0; return; }
+      const available = getReciterAvailableSurahs(currentReciterId).map(s => s.id);
+      const idx = available.indexOf(currentSurahId);
+      const prevId = idx > 0 ? available[idx - 1] : available[available.length - 1];
+      playSurah(prevId);
+    }
+
+    function toggleLoop() {
+      isLoop = !isLoop;
+      audio.loop = isLoop;
+      document.getElementById('loopBtn').classList.toggle('text-goldAccent-400', isLoop);
+      document.getElementById('fsLoopBtn').classList.toggle('text-goldAccent-400', isLoop);
+      showToast(isLoop ? 'Boucle activée' : 'Boucle désactivée');
+    }
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      document.getElementById('shuffleBtn').classList.toggle('text-goldAccent-400', isShuffle);
+      document.getElementById('fsShuffleBtn').classList.toggle('text-goldAccent-400', isShuffle);
+      showToast(isShuffle ? 'Mode aléatoire activé' : 'Mode aléatoire désactivé');
+    }
+
+    function cycleSpeed() {
+      speedIndex = (speedIndex + 1) % speeds.length;
+      const spd = speeds[speedIndex];
+      audio.playbackRate = spd;
+      document.getElementById('speedBtn').textContent = `${spd}x`;
+      document.getElementById('fsSpeedBtn').textContent = `Vitesse : ${spd}x`;
+    }
+
+    function cycleSleepTimer() {
+      sleepIndex = (sleepIndex + 1) % sleepOptions.length;
+      const mins = sleepOptions[sleepIndex];
+      clearTimeout(sleepTimeoutId);
+      const label = document.getElementById('sleepLabel');
+      const fsBtn = document.getElementById('fsSleepBtn');
+      if (mins === 0) {
+        label.classList.add('hidden');
+        fsBtn.textContent = 'Minuteur : Off';
+        showToast('Minuteur désactivé');
+      } else {
+        label.textContent = `${mins}m`;
+        label.classList.remove('hidden');
+        fsBtn.textContent = `Minuteur : ${mins} min`;
+        showToast(`Arrêt automatique dans ${mins} minutes`);
+        sleepTimeoutId = setTimeout(() => {
+          audio.pause();
+          isPlaying = false;
+          updatePlayPauseIcons();
+          sleepIndex = 0;
+          label.classList.add('hidden');
+          fsBtn.textContent = 'Minuteur : Off';
+        }, mins * 60 * 1000);
+      }
+    }
+
+    function toggleMute() {
+      audio.muted = !audio.muted;
+      document.getElementById('volIconOn').classList.toggle('hidden', audio.muted);
+      document.getElementById('volIconOff').classList.toggle('hidden', !audio.muted);
+    }
+
+    function openFullscreenPlayer() { document.getElementById('fullscreenPlayer').classList.remove('hidden'); }
+    function closeFullscreenPlayer() { document.getElementById('fullscreenPlayer').classList.add('hidden'); }
+
+    function clearSearch() {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      if (currentView === 'quran') renderQuranSurahs();
+      if (currentView === 'reciters') renderReciters();
+    }
+
+    function resumeLastPlayed() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.lastPlayed) || 'null');
+      if (!saved) return;
+      currentReciterId = saved.reciterId || RECITERS[0].id;
+      playSurah(saved.surahId || 1, saved.position || 0);
+      document.getElementById('resumeBtnMobile').classList.add('hidden');
+    }
+
+    /* =====================================================================
+       ÉVÉNEMENTS
+       ===================================================================== */
+    audio.addEventListener('waiting', () => setLoadingState(true));
+    audio.addEventListener('playing', () => { isPlaying = true; setLoadingState(false); });
+    audio.addEventListener('pause', () => { isPlaying = false; updatePlayPauseIcons(); });
+    audio.addEventListener('ended', () => { if (!isLoop) nextSurah(); });
+    audio.addEventListener('error', () => {
+      setLoadingState(false);
+      isPlaying = false;
+      updatePlayPauseIcons();
+      showToast(
+        `Sourate indisponible pour ${getReciter().name}.`,
+        'Suivante',
+        () => nextSurah(),
+        'Changer de récitateur',
+        () => switchView('reciters')
+      );
+    });
+
+    let lastSaveTick = 0;
+    audio.addEventListener('timeupdate', () => {
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      const pct = dur ? (cur / dur) * 100 : 0;
+      document.getElementById('currentTime').textContent = formatTime(cur);
+      document.getElementById('totalDuration').textContent = formatTime(dur);
+      document.getElementById('fsCurrentTime').textContent = formatTime(cur);
+      document.getElementById('fsTotalDuration').textContent = formatTime(dur);
+      document.getElementById('progressSlider').value = pct;
+      document.getElementById('fsProgressSlider').value = pct;
+      document.getElementById('miniProgressBar').style.width = `${pct}%`;
+
+      if (Date.now() - lastSaveTick > 5000) {
+        lastSaveTick = Date.now();
+        localStorage.setItem(STORAGE_KEYS.lastPlayed, JSON.stringify({ reciterId: currentReciterId, surahId: currentSurahId, position: Math.floor(cur) }));
+      }
+    });
+
+    ['progressSlider', 'fsProgressSlider'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        if (!audio.duration) return;
+        audio.currentTime = (e.target.value / 100) * audio.duration;
+      });
+    });
+
+    const volSlider = document.getElementById('volumeSlider');
+    const savedVol = localStorage.getItem(STORAGE_KEYS.volume);
+    if (savedVol !== null) { audio.volume = parseFloat(savedVol); volSlider.value = savedVol; } else { audio.volume = 0.9; }
+    volSlider.addEventListener('input', (e) => {
+      audio.volume = parseFloat(e.target.value);
+      audio.muted = false;
+      localStorage.setItem(STORAGE_KEYS.volume, e.target.value);
+    });
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.nav));
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = b.dataset.filter === currentFilter
+            ? 'filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-goldAccent-500 text-emeraldDeep-950'
+            : 'filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-emeraldDeep-900 text-emerald-100/80 border border-emeraldDeep-700 hover:border-goldAccent-500/40';
+        });
+        renderQuranSurahs();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+      if (currentView === 'quran') renderQuranSurahs();
+      if (currentView === 'reciters') renderReciters();
+    });
+
+    const reciterSurahSearchEl = document.getElementById('reciterSurahSearch');
+    if (reciterSurahSearchEl) {
+      reciterSurahSearchEl.addEventListener('input', (e) => {
+        reciterSurahQuery = e.target.value;
+        renderReciterSurahs();
+      });
+    }
+
+    const mushafPageInputEl = document.getElementById('mushafPageInput');
+    if (mushafPageInputEl) {
+      mushafPageInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') goToMushafPageInput();
+      });
+    }
+
+    function init() {
+      document.getElementById('arabicSizeLabel').textContent = arabicFontSize;
+      document.getElementById('mushafSizeLabel').textContent = arabicFontSize;
+      updateFavBadge();
+      updateLastReadBanner();
+      updatePlayerUI();
+      loadMushafPage(currentMushafPage);
+      loadAllRecitersFromApi();
+    }
+
+    init();
+  </script>
+</body>
+</html>
